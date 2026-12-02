@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import {
   Activity,
+  ArrowUpRight,
   Bell,
   Bot,
   Braces,
   ChevronDown,
   CircleHelp,
   CirclePlus,
+  Clapperboard,
   CreditCard,
-  ExternalLink,
   Eye,
   Filter,
   Globe2,
@@ -110,16 +111,23 @@ const aiMenu = [
           <button
             type="button"
             class="roxy-ad-slot"
-            aria-label="查看内容生产与矩阵分发详情"
+            aria-label="了解 RoxyStudio：AI 创作视频，5 平台矩阵分发"
             @click="router.push('/roxy-website-demo')"
           >
+            <span class="roxy-ad-icon" aria-hidden="true">
+              <Clapperboard :size="19" />
+              <Sparkles :size="10" class="roxy-ad-spark" />
+            </span>
             <span class="roxy-ad-copy">
-              <strong>内容生产与矩阵分发</strong>
-              <span>联动全球账号与达人，让世界看见你的品牌。</span>
+              <strong>AI 创作视频，5 平台矩阵分发</strong>
+              <span class="roxy-ad-caption">
+                <b>RoxyStudio</b>
+                <span>创作 · 分发 · 数据复盘，让内容持续进阶</span>
+              </span>
             </span>
             <span class="roxy-ad-button">
-              查看详情
-              <ExternalLink class="size-3.5" />
+              <span>查看详情</span>
+              <ArrowUpRight :size="13" />
             </span>
           </button>
 
@@ -543,34 +551,86 @@ const aiMenu = [
 .roxy-ad-slot {
   position: relative;
   display: flex;
-  height: 38px;
-  min-width: 230px;
+  height: 42px;
+  min-width: 0;
   flex: 1;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
+  container-type: inline-size;
   overflow: hidden;
-  border: 2px solid #e84b39;
+  border: 1px solid #cbdffb;
   border-radius: 9px;
-  padding: 0 10px;
-  background: linear-gradient(100deg, #fff 0%, #f0f8ff 50%, #fff 100%);
+  padding: 0 8px;
+  background:
+    radial-gradient(ellipse at 85% 0%, #e2e5ff 0%, transparent 65%), linear-gradient(105deg, #ebf5ff, #f6f9ff);
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.roxy-ad-slot:hover {
+  border-color: #8dbcf4;
+  box-shadow: 0 2px 10px #227be91a;
+}
+.roxy-ad-slot:focus-visible {
+  outline: 2px solid #288aee;
+  outline-offset: 3px;
+}
+.roxy-ad-icon {
+  position: relative;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border: 1px solid #ffffffb3;
+  border-radius: 8px;
+  background: linear-gradient(140deg, #32b3fb, #487ce9);
+  box-shadow: 0 2px 6px #2680e526;
+  color: white;
+}
+.roxy-ad-spark {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  border-radius: 3px;
+  background: #edf5ff;
+  color: #5c7bea;
 }
 .roxy-ad-copy {
   display: flex;
   min-width: 0;
-  align-items: center;
-  gap: 10px;
-  overflow: hidden;
-  color: #546879;
-  font-size: 12px;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
   white-space: nowrap;
 }
 .roxy-ad-copy strong {
-  color: #15395e;
+  overflow: hidden;
+  color: #17477e;
   font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
 }
-.roxy-ad-copy span {
+.roxy-ad-caption {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: #7790ad;
+  font-size: 9px;
+  line-height: 1.2;
+}
+.roxy-ad-caption b {
+  flex-shrink: 0;
+  color: #527fc2;
+  font-size: 9px;
+  font-weight: 600;
+}
+.roxy-ad-caption > span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -578,13 +638,39 @@ const aiMenu = [
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 4px;
-  border-radius: 5px;
-  padding: 5px 9px;
-  background: linear-gradient(110deg, #21a7f5, #7863f3);
+  gap: 5px;
+  border: 1px solid #ffffff70;
+  border-radius: 6px;
+  padding: 6px 9px;
+  background: linear-gradient(110deg, #168df3, #5b79e8);
+  box-shadow: 0 2px 5px #2775d51a;
   color: white;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@container (max-width: 370px) {
+  .roxy-ad-caption > span {
+    display: none;
+  }
+  .roxy-ad-copy strong {
+    font-size: 12px;
+  }
+}
+@container (max-width: 290px) {
+  .roxy-ad-icon {
+    display: none;
+  }
+  .roxy-ad-button {
+    gap: 3px;
+    padding: 6px;
+  }
+}
+@container (max-width: 245px) {
+  .roxy-ad-button > span {
+    display: none;
+  }
 }
 .roxy-top-actions {
   display: flex;
@@ -1142,9 +1228,6 @@ const aiMenu = [
   .roxy-side-nav {
     width: 200px;
   }
-  .roxy-ad-copy span {
-    display: none;
-  }
 }
 @media (max-height: 680px) {
   .roxy-browser-demo {
@@ -1217,20 +1300,10 @@ const aiMenu = [
     height: 27px;
   }
   .roxy-ad-slot {
-    height: 34px;
+    height: 38px;
     min-width: 0;
-    padding: 0 5px;
-  }
-  .roxy-ad-copy {
-    gap: 0;
-    font-size: 10px;
-  }
-  .roxy-ad-copy strong {
-    font-size: 10px;
-  }
-  .roxy-ad-button {
-    padding: 5px;
-    font-size: 10px;
+    gap: 6px;
+    padding: 0 6px;
   }
   .roxy-team,
   .roxy-icon-button,
