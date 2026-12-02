@@ -2,1376 +2,1065 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  Bot,
+  BarChart3,
   Check,
-  ChevronDown,
-  Globe2,
+  ChevronRight,
+  CirclePlay,
+  Clapperboard,
+  Lightbulb,
   Menu,
-  Play,
+  Repeat2,
+  Send,
   Sparkles,
-  UsersRound,
-  Video,
   X,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { RouterLink } from 'vue-router';
 
 const mobileMenuOpen = ref(false);
+function showSection(href: string) {
+  mobileMenuOpen.value = false;
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById(href.slice(1))?.scrollIntoView({
+    behavior: reducedMotion ? 'auto' : 'smooth',
+    block: 'start',
+  });
+}
 const navItems = [
-  { label: '应用场景' },
-  { label: '产品功能' },
-  { label: '资源' },
-  { label: '跨境营销解决方案' },
-  { label: '价格方案' },
-  { label: '下载' },
+  { label: '产品流程', href: '#workflow' },
+  { label: '矩阵分发', href: '#distribution' },
+  { label: '数据驱动', href: '#insights' },
+];
+const steps = [
+  {
+    title: 'AI 创作视频',
+    subtitle: '让产品灵感，成为视频内容',
+    description: '从产品素材与创作想法出发，用 AI 辅助生成脚本、画面与视频，开启品牌内容创作。',
+    icon: Clapperboard,
+    label: '从想法到作品',
+  },
+  {
+    title: '一个视频，发布 5 平台',
+    subtitle: '一份内容，触达更多海外用户',
+    description: '集中管理海外社媒账号，按平台配置发布文案与排期，让内容有序进入账号矩阵。',
+    icon: Send,
+    label: '从作品到触达',
+  },
+  {
+    title: '查看内容表现',
+    subtitle: '发布之后，效果一目了然',
+    description: '集中查看播放、互动与账号表现，对比不同平台和内容，找到值得关注的变化。',
+    icon: BarChart3,
+    label: '从触达到数据',
+  },
+  {
+    title: '数据反哺下一轮创作',
+    subtitle: '把每一次发布，变成创作经验',
+    description: '结合内容表现，复盘选题、开头与表达方式，将有效经验带回新一轮视频创作。',
+    icon: Repeat2,
+    label: '从数据到新灵感',
+  },
+];
+const platforms = [
+  { name: 'TikTok', mark: '♪', color: 'tiktok' },
+  { name: 'YouTube', mark: '▶', color: 'youtube' },
+  { name: 'Instagram', mark: '◎', color: 'instagram' },
+  { name: 'Facebook', mark: 'f', color: 'facebook' },
+  { name: 'X (Twitter)', mark: '𝕏', color: 'twitter' },
 ];
 </script>
 
 <template>
-  <main class="roxy-website text-slate-900">
-    <section class="roxy-website-hero" id="top">
-      <header class="roxy-site-header">
-        <RouterLink to="/" class="roxy-site-brand" aria-label="返回 Roxy 平台">
-          <img src="/favicon.svg" alt="" />
-          <span>Roxy浏览器</span>
-        </RouterLink>
-        <nav class="roxy-site-nav" aria-label="官网导航">
-          <a v-for="item in navItems" :key="item.label" href="#top">
-            <span v-if="item.label === '跨境营销解决方案'" class="roxy-tiktok-mark">♪</span>
-            {{ item.label }}
-            <ChevronDown
-              v-if="['应用场景', '产品功能', '资源', '跨境营销解决方案'].includes(item.label)"
-              class="size-3"
-            />
-          </a>
-        </nav>
-        <div class="roxy-site-actions">
-          <button type="button" class="roxy-language">
-            <Globe2 class="size-3.5" />
-            ZH
-          </button>
-          <RouterLink to="/auth" class="roxy-login">登录</RouterLink>
-          <RouterLink to="/auth?mode=register" class="roxy-register">注册</RouterLink>
-        </div>
-        <button
-          type="button"
-          class="roxy-mobile-menu"
-          :aria-label="mobileMenuOpen ? '关闭菜单' : '打开菜单'"
-          :aria-expanded="mobileMenuOpen"
-          @click="mobileMenuOpen = !mobileMenuOpen"
-        >
-          <X v-if="mobileMenuOpen" class="size-5" />
-          <Menu v-else class="size-5" />
-        </button>
-        <nav v-if="mobileMenuOpen" class="roxy-mobile-nav" aria-label="移动端官网导航">
-          <a v-for="item in navItems" :key="item.label" href="#top" @click="mobileMenuOpen = false">
-            {{ item.label }}
-          </a>
-          <RouterLink to="/auth" @click="mobileMenuOpen = false">登录</RouterLink>
-          <RouterLink to="/auth?mode=register" @click="mobileMenuOpen = false">注册</RouterLink>
-        </nav>
-      </header>
-
-      <div class="roxy-hero-copy">
-        <span class="roxy-hero-eyebrow">
-          <Sparkles class="size-3.5" />
-          AI CONTENT GROWTH · GLOBAL CREATOR NETWORK
+  <main class="roxy-website">
+    <header class="roxy-site-header">
+      <RouterLink to="/" class="roxy-site-brand" aria-label="返回 Roxy 平台">
+        <img src="/favicon.svg" alt="" />
+        <span>
+          Roxy
+          <span class="brand-studio">Studio</span>
         </span>
-        <h1>
-          内容生产与
-          <br class="sm:hidden" />
-          矩阵分发
-        </h1>
-        <p>AI 驱动内容创作与矩阵分发，联动全球账号与达人，让世界看见你的品牌。</p>
-        <div class="roxy-hero-buttons">
-          <a href="#resources" class="roxy-resource-button">
-            <Globe2 class="size-4" />
-            查看全球资源
-            <ArrowRight class="size-4" />
-          </a>
-          <RouterLink to="/auth?mode=register" class="roxy-trial-button">
-            <Sparkles class="size-4" />
-            免费试用
-            <ArrowUpRight class="size-4" />
-          </RouterLink>
-        </div>
-      </div>
-
-      <div class="roxy-hero-stats" aria-label="平台数据">
-        <article class="roxy-stat-card">
-          <span class="roxy-stat-icon"><Globe2 class="size-5" /></span>
-          <div>
-            <strong>
-              1800
-              <span>万+</span>
-            </strong>
-            <p>多语内容版本</p>
-          </div>
-        </article>
-        <article class="roxy-stat-card">
-          <span class="roxy-stat-icon"><UsersRound class="size-5" /></span>
-          <div>
-            <strong>
-              300
-              <span>+</span>
-            </strong>
-            <p>内容制作形式</p>
-          </div>
-        </article>
-        <article class="roxy-stat-card roxy-stat-wide">
-          <span class="roxy-stat-icon"><Video class="size-5" /></span>
-          <div>
-            <strong>
-              70
-              <span>%</span>
-            </strong>
-            <p>内容生产成本降低</p>
-          </div>
-        </article>
-      </div>
-
-      <div class="roxy-global-visual" aria-label="品牌内容连接全球创作者示意图">
-        <div class="roxy-world-grid" aria-hidden="true"><span class="roxy-world-shape" /></div>
-        <svg
-          class="roxy-connection-lines"
-          viewBox="0 0 1000 300"
-          preserveAspectRatio="none"
-          aria-hidden="true"
+      </RouterLink>
+      <nav class="roxy-site-nav" aria-label="官网导航">
+        <a
+          v-for="item in navItems"
+          :key="item.href"
+          :href="item.href"
+          @click.prevent="showSection(item.href)"
         >
-          <path d="M180 110 C300 50 330 230 470 145 S690 45 820 130" />
-          <path d="M220 220 C350 230 390 70 520 155 S690 250 790 190" />
-          <path d="M470 145 C580 30 680 35 820 130" />
-          <circle cx="180" cy="110" r="4" />
-          <circle cx="220" cy="220" r="4" />
-          <circle cx="470" cy="145" r="5" />
-          <circle cx="820" cy="130" r="5" />
-        </svg>
-        <div class="roxy-brand-node">
-          <Sparkles class="size-5" />
-          <span>你的品牌</span>
-        </div>
-        <div class="roxy-creator-node creator-one">
-          <span class="roxy-creator-face face-one">AM</span>
-          <span>
-            <b>🇺🇸 美国</b>
-            <small>Instagram · 美妆</small>
-          </span>
-        </div>
-        <div class="roxy-creator-node creator-two">
-          <span class="roxy-creator-face face-two">EL</span>
-          <span>
-            <b>🇩🇪 德国</b>
-            <small>YouTube · 生活方式</small>
-          </span>
-        </div>
-        <div class="roxy-creator-node creator-three">
-          <span class="roxy-creator-face face-three">MJ</span>
-          <span>
-            <b>🇧🇷 巴西</b>
-            <small>TikTok · 创作者</small>
-          </span>
-        </div>
-        <div class="roxy-creator-node creator-four">
-          <span class="roxy-creator-face face-four">SK</span>
-          <span>
-            <b>🇦🇺 澳大利亚</b>
-            <small>X · 家居</small>
-          </span>
-        </div>
-        <div class="roxy-creator-node creator-five">
-          <span class="roxy-creator-face face-five">NO</span>
-          <span>
-            <b>🇫🇷 法国</b>
-            <small>Instagram · 穿搭</small>
-          </span>
-        </div>
-        <div class="roxy-global-caption">
-          <span class="roxy-live-dot" />
-          连接品牌与全球创作者
-        </div>
+          {{ item.label }}
+        </a>
+      </nav>
+      <div class="roxy-site-actions">
+        <RouterLink to="/auth" class="roxy-login">登录</RouterLink>
+        <RouterLink to="/auth?mode=register" class="roxy-register">
+          免费试用
+          <ArrowUpRight :size="14" />
+        </RouterLink>
       </div>
+      <button
+        type="button"
+        class="roxy-mobile-menu"
+        :aria-label="mobileMenuOpen ? '关闭菜单' : '打开菜单'"
+        :aria-expanded="mobileMenuOpen"
+        aria-controls="roxy-mobile-nav"
+        @click="mobileMenuOpen = !mobileMenuOpen"
+      >
+        <X v-if="mobileMenuOpen" :size="20" />
+        <Menu v-else :size="20" />
+      </button>
+      <nav v-if="mobileMenuOpen" id="roxy-mobile-nav" class="roxy-mobile-nav" aria-label="移动端官网导航">
+        <a
+          v-for="item in navItems"
+          :key="item.href"
+          :href="item.href"
+          @click.prevent="showSection(item.href)"
+        >
+          {{ item.label }}
+        </a>
+        <RouterLink to="/auth" @click="mobileMenuOpen = false">登录</RouterLink>
+        <RouterLink to="/auth?mode=register" @click="mobileMenuOpen = false">免费试用</RouterLink>
+      </nav>
+    </header>
 
-      <div class="roxy-platform-strip" id="resources">
-        <span>一份素材 · 五平台矩阵分发</span>
-        <div>
-          <b class="platform-tiktok">♪</b>
-          TikTok
-        </div>
-        <div>
-          <b class="platform-youtube">▶</b>
-          YouTube
-        </div>
-        <div>
-          <b class="platform-instagram">◎</b>
-          Instagram
-        </div>
-        <div>
-          <b class="platform-facebook">f</b>
-          Facebook
-        </div>
-        <div>
-          <b class="platform-x">𝕏</b>
-          X (Twitter)
-        </div>
+    <section class="roxy-hero" aria-labelledby="hero-title">
+      <div class="roxy-hero-eyebrow">
+        <Sparkles :size="14" />
+        AI CONTENT · GLOBAL REACH
+      </div>
+      <h1 id="hero-title">
+        内容创作与
+        <span>矩阵分发</span>
+      </h1>
+      <h2>RoxyStudio — AI 视频创作与海外社媒账号矩阵运营平台</h2>
+      <p class="roxy-hero-description">
+        面向希望通过视频内容触达海外消费者的企业和个人，
+        <br class="desktop-break" />
+        从 AI 内容创作、多账号管理到社媒发布、数据分析，一站式助力流量获取、品牌认知与销售转化。
+      </p>
+      <div class="roxy-hero-buttons">
+        <RouterLink to="/auth?mode=register" class="roxy-trial-button">
+          <Sparkles :size="16" />
+          免费试用
+          <ArrowUpRight :size="16" />
+        </RouterLink>
       </div>
     </section>
 
-    <section id="features" class="roxy-feature-section" hidden>
-      <div class="roxy-section-heading">
-        <span>CREATE ONCE · DISTRIBUTE EVERYWHERE</span>
-        <h2>一份产品素材，铺开五大社媒声量</h2>
-        <p>多语言视频批量制作，多账号协同发布，让用户在熟悉的平台找到你的品牌。</p>
-      </div>
-      <div class="roxy-metric-row">
-        <article>
-          <strong>
-            1800
-            <span>万+</span>
-          </strong>
-          <span>多语内容版本</span>
-        </article>
-        <article>
-          <strong>
-            300
-            <span>+</span>
-          </strong>
-          <span>内容制作形式</span>
-        </article>
-        <article>
-          <strong>
-            70
-            <span>%</span>
-          </strong>
-          <span>内容生产成本降低</span>
-        </article>
+    <section id="workflow" class="roxy-workflow" aria-labelledby="workflow-title">
+      <div class="roxy-workflow-heading">
+        <div>
+          <span class="section-eyebrow">THE CONTENT GROWTH LOOP</span>
+          <h2 id="workflow-title">不止发布，更让下一条内容有方向。</h2>
+        </div>
+        <span class="workflow-summary">
+          <Repeat2 :size="14" />
+          创作 · 分发 · 洞察 · 再创作
+        </span>
       </div>
 
-      <div class="roxy-workflow-card" id="workflow">
-        <div class="roxy-workflow-heading">
-          <div>
-            <span>ROXY CONTENT ENGINE</span>
-            <h3>从一份素材，到多语作品与五平台发布</h3>
+      <ol class="roxy-workflow-grid">
+        <li
+          v-for="(step, index) in steps"
+          :id="index === 1 ? 'distribution' : index === 3 ? 'insights' : undefined"
+          :key="step.title"
+          class="roxy-workflow-step"
+          :class="`step-${index + 1}`"
+        >
+          <div class="step-topline">
+            <span class="step-icon"><component :is="step.icon" :size="20" /></span>
+            <span class="step-number">0{{ index + 1 }}</span>
           </div>
-          <RouterLink to="/auth?mode=register">
-            开启免费试用
-            <ArrowRight class="size-4" />
-          </RouterLink>
-        </div>
-        <div class="roxy-workflow-grid">
-          <article class="roxy-workflow-step roxy-product-step">
-            <span class="roxy-step-label">01 · 产品素材</span>
-            <p>可自带，也可配套制作</p>
-            <div class="roxy-product-visual">
-              <div class="roxy-product-orb">
-                <span class="roxy-product-headband" />
-                <span class="roxy-product-earcup left" />
-                <span class="roxy-product-earcup right" />
-                <span class="roxy-product-band" />
-              </div>
-              <span class="roxy-product-caption">PRODUCT ASSET</span>
+          <h3>{{ step.title }}</h3>
+          <p class="step-subtitle">{{ step.subtitle }}</p>
+
+          <div v-if="index === 0" class="step-visual creation-visual" aria-label="AI 视频创作示意">
+            <div class="creation-prompt">
+              <Sparkles :size="12" />
+              为我的新品，创作一条视频
             </div>
-          </article>
-          <article class="roxy-workflow-step roxy-video-step">
-            <span class="roxy-step-label">02 · 多语成片</span>
-            <p>美妆测评 · 服装穿搭 · 3C 开箱 · AI 短剧</p>
-            <div class="roxy-video-cards">
-              <div
-                v-for="(language, index) in ['英语版', '西语版', '日语版']"
-                :key="language"
-                class="roxy-video-card"
-                :class="`video-${index + 1}`"
-              >
-                <img :src="`/images/creation-covers/cover-${index + 1}.jpg`" :alt="`${language}内容示意图`" />
-                <span class="roxy-video-language">{{ language }}</span>
-                <span class="roxy-video-play"><Play class="size-3.5" fill="currentColor" /></span>
-                <span class="roxy-video-caption">
-                  {{ ['Try it now', 'Pruébalo ya', '今すぐ試す'][index] }}
+            <div class="video-composition">
+              <div class="script-sheet">
+                <span>AI SCRIPT</span>
+                <i />
+                <i />
+                <i />
+                <small>
+                  <Check :size="11" />
+                  创意脚本
+                </small>
+              </div>
+              <div class="video-preview">
+                <img src="/images/creation-covers/cover-2.jpg" alt="" />
+                <span class="video-ai-badge">AI VIDEO</span>
+                <CirclePlay :size="30" class="video-play" />
+                <span class="video-caption">让好产品，被看见。</span>
+              </div>
+              <span class="creation-spark"><Sparkles :size="16" /></span>
+            </div>
+            <span class="visual-footnote">产品素材 → 创意脚本 → 视频内容</span>
+          </div>
+
+          <div v-else-if="index === 1" class="step-visual distribution-visual" aria-label="五平台分发示意">
+            <div class="distribution-source">
+              <Clapperboard :size="13" />
+              1 条视频
+              <span>5 个平台</span>
+            </div>
+            <div class="platform-list">
+              <div v-for="platform in platforms" :key="platform.name" class="platform-row">
+                <span class="platform-mark" :class="platform.color">{{ platform.mark }}</span>
+                <span>{{ platform.name }}</span>
+                <span class="platform-status">
+                  <Check :size="11" />
+                  排期发布
                 </span>
               </div>
             </div>
-          </article>
-          <article class="roxy-workflow-step roxy-publish-step">
-            <span class="roxy-step-label">03 · 五平台发布</span>
-            <p>按平台规则适配，多账号同步发布</p>
-            <div class="roxy-publish-list">
-              <div
-                v-for="platform in [
-                  { name: 'TikTok', mark: '♪', className: 'platform-tiktok' },
-                  { name: 'YouTube', mark: '▶', className: 'platform-youtube' },
-                  { name: 'Instagram', mark: '◎', className: 'platform-instagram' },
-                  { name: 'Facebook', mark: 'f', className: 'platform-facebook' },
-                  { name: 'X (Twitter)', mark: '𝕏', className: 'platform-x' },
-                ]"
-                :key="platform.name"
-              >
-                <b :class="platform.className">{{ platform.mark }}</b>
-                <span>{{ platform.name }}</span>
-                <span>内容已适配</span>
-                <small>
-                  <Check class="size-3" />
-                  已发布
-                </small>
+          </div>
+
+          <div
+            v-else-if="index === 2"
+            class="step-visual analytics-visual"
+            aria-label="内容表现看板，示例数据"
+          >
+            <div class="visual-title">
+              内容表现
+              <span>示例数据</span>
+            </div>
+            <div class="metric-pair">
+              <div>
+                <small>播放量</small>
+                <strong>24.8k</strong>
+              </div>
+              <div>
+                <small>互动量</small>
+                <strong>1.2k</strong>
               </div>
             </div>
-          </article>
-        </div>
-      </div>
+            <div class="mini-chart" aria-hidden="true">
+              <span
+                v-for="(height, bar) in [25, 40, 33, 57, 48, 72, 65, 86, 77, 100]"
+                :key="bar"
+                :style="{ height: `${height}%` }"
+              />
+            </div>
+            <div class="chart-axis">
+              <span>近 7 天</span>
+              <span>播放与互动趋势</span>
+            </div>
+            <span class="visual-footnote">
+              <BarChart3 :size="12" />
+              多平台表现，集中查看
+            </span>
+          </div>
 
-      <div class="roxy-benefit-grid" id="solutions">
-        <article class="roxy-benefit-card roxy-chart-card">
-          <span>发布后的曝光走势</span>
-          <p>内容分发效果持续可见</p>
-          <svg viewBox="0 0 440 150" role="img" aria-label="内容曝光逐周增长趋势">
-            <defs>
-              <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#1c9dff" stop-opacity=".25" />
-                <stop offset="1" stop-color="#1c9dff" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <path d="M12 125 L110 102 L220 82 L330 30 L425 8 L425 145 L12 145 Z" fill="url(#chartFill)" />
-            <path d="M12 125 L110 102 L220 82 L330 30 L425 8" fill="none" stroke="#168df2" stroke-width="3" />
-            <circle cx="12" cy="125" r="4" fill="#fff" stroke="#168df2" stroke-width="2" />
-            <circle cx="110" cy="102" r="4" fill="#fff" stroke="#168df2" stroke-width="2" />
-            <circle cx="220" cy="82" r="4" fill="#fff" stroke="#168df2" stroke-width="2" />
-            <circle cx="330" cy="30" r="4" fill="#fff" stroke="#168df2" stroke-width="2" />
-            <circle cx="425" cy="8" r="8" fill="#168df2" stroke="#c8e9ff" stroke-width="6" />
-          </svg>
-          <div class="roxy-chart-labels">
-            <span>第1周 · 100万</span>
-            <span>第2周 · 220万</span>
-            <span>第3周 · 460万</span>
-            <span>第4周 · 850万</span>
-          </div>
-        </article>
-        <article class="roxy-benefit-card roxy-language-card">
-          <span>AI 短剧 · 多语传播</span>
-          <p>一个故事，多种语言与片段</p>
-          <div class="roxy-language-stack">
-            <div
-              v-for="(flag, index) in ['🇮🇹 IT', '🇺🇸 EN', '🇯🇵 JA']"
-              :key="flag"
-              :class="`stack-${index + 1}`"
-            >
-              <Bot class="size-6" />
-              <b>{{ flag }}</b>
+          <div v-else class="step-visual insight-visual" aria-label="数据指导下一轮创作示意">
+            <div class="visual-title">
+              <Lightbulb :size="14" />
+              从数据中，发现下一步
+            </div>
+            <div class="insight-item">
+              <span>01</span>
+              <div>
+                <b>找到有效选题</b>
+                <small>对比不同主题的内容表现</small>
+              </div>
+            </div>
+            <div class="insight-item">
+              <span>02</span>
+              <div>
+                <b>优化开头与表达</b>
+                <small>把高互动内容的经验留下来</small>
+              </div>
+            </div>
+            <div class="next-creation">
+              <Sparkles :size="13" />
+              开启新一轮创作
+              <ArrowUpRight :size="14" />
             </div>
           </div>
-          <div class="roxy-language-counts">
-            <div>
-              <strong>1</strong>
-              <span>个故事</span>
-            </div>
-            <div>
-              <strong>5</strong>
-              <span>种语言</span>
-            </div>
-            <div>
-              <strong>30</strong>
-              <span>条片段</span>
-            </div>
-          </div>
-        </article>
-        <article class="roxy-benefit-card roxy-savings-card">
-          <span>同样的内容量，成本差多少？</span>
-          <p>以原生产方式成本 100 为基准</p>
-          <div class="roxy-cost-row">
-            <span>原生产方式</span>
-            <b>100</b>
-          </div>
-          <div class="roxy-cost-bar"><i /></div>
-          <div class="roxy-cost-row">
-            <span>批量生成与多语适配</span>
-            <b>约 30</b>
-          </div>
-          <div class="roxy-cost-bar is-short"><i /></div>
-          <strong class="roxy-saving-number">70%</strong>
-          <small>相较原生产方式降低的内容生产成本</small>
-        </article>
-      </div>
 
-      <div class="roxy-bottom-cta" id="pricing">
-        <div>
-          <strong>让每一份内容，都连接更多用户。</strong>
-          <span>
-            <Check class="size-3.5" />
-            成片
-            <Check class="size-3.5" />
-            发布排期
-            <Check class="size-3.5" />
-            帖子链接
-            <Check class="size-3.5" />
-            发布记录
+          <p class="step-description">{{ step.description }}</p>
+          <div class="step-label">
+            {{ step.label }}
+            <ArrowRight :size="13" />
+          </div>
+          <span v-if="index < steps.length - 1" class="step-connector" aria-hidden="true">
+            <ChevronRight :size="15" />
           </span>
-        </div>
-        <RouterLink to="/auth?mode=register">
-          免费试用
-          <ArrowRight class="size-4" />
-        </RouterLink>
+        </li>
+      </ol>
+
+      <div class="roxy-feedback-loop">
+        <div class="loop-line" aria-hidden="true" />
+        <span>
+          <Repeat2 :size="16" />
+          <b>数据回到创作，增长形成闭环</b>
+          <span class="loop-detail">每一次复盘，都是下一条视频的起点</span>
+        </span>
       </div>
-      <div id="download" class="h-px" />
     </section>
   </main>
 </template>
 
 <style scoped>
 .roxy-website {
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  background: #fff;
+  --ink: #132f53;
+  --muted: #6d8099;
+  min-height: 100svh;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse at 90% 35%, #edf7ff 0%, transparent 45%),
+    linear-gradient(180deg, #fff 0%, #f7fbff 100%);
+  padding: 20px 32px 32px;
+  color: var(--ink);
   font-family: Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 }
-.roxy-website-hero {
-  position: relative;
-  display: flex;
-  height: 100%;
-  min-height: 0;
-  flex-direction: column;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 75% 43%, #edf7ff 0%, transparent 37%),
-    linear-gradient(180deg, #fff 0%, #fcfdff 100%);
-  padding: 82px max(5vw, 24px) 14px;
-  color: #10294d;
+.roxy-website a {
+  text-decoration: none;
 }
-.roxy-website-hero::before {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, #147fca35 1px, transparent 1.5px);
-  background-position: 50% 15%;
-  background-size: 74px 74px;
-  opacity: 0.14;
-  content: '';
-  mask-image: linear-gradient(180deg, #000 0%, transparent 76%);
+.roxy-website a:focus-visible,
+.roxy-website button:focus-visible {
+  outline: 3px solid #5c9ff7;
+  outline-offset: 5px;
 }
 .roxy-site-header {
-  position: absolute;
-  top: 14px;
-  left: 50%;
+  position: relative;
   z-index: 10;
   display: flex;
-  width: min(1080px, calc(100% - 40px));
-  min-height: 48px;
+  max-width: 1200px;
+  min-height: 54px;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  transform: translateX(-50%);
-  border: 1px solid #e5edf5;
-  border-radius: 14px;
-  background: rgb(255 255 255 / 92%);
-  padding: 6px 9px;
-  box-shadow: 0 8px 28px #173c5b0d;
-  backdrop-filter: blur(14px);
+  gap: 24px;
+  margin: 0 auto;
+  border-bottom: 1px solid #e6edf5;
+  padding-bottom: 16px;
 }
 .roxy-site-brand {
   display: inline-flex;
-  flex: 0 0 auto;
   align-items: center;
-  gap: 5px;
-  color: #10294d;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
 }
 .roxy-site-brand img {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
 }
-.roxy-site-nav {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-around;
-  gap: 5px;
+.brand-studio {
+  font-weight: 500;
 }
-.roxy-site-nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #52657b;
-  font-size: 11px;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.2s;
-}
-.roxy-site-nav a:hover {
-  color: #52657b;
-}
-.roxy-tiktok-mark {
-  color: #ff7794;
-  font-size: 20px;
-  font-weight: 800;
-}
+.roxy-site-nav,
 .roxy-site-actions {
   display: flex;
-  flex: 0 0 auto;
   align-items: center;
-  gap: 7px;
+  gap: 32px;
 }
-.roxy-language,
-.roxy-login,
-.roxy-register {
+.roxy-site-nav a,
+.roxy-login {
+  color: #566b85;
+  font-size: 13px;
+  transition: color 0.2s;
+}
+.roxy-site-nav a:hover,
+.roxy-login:hover {
+  color: #087ded;
+}
+.roxy-site-actions {
+  gap: 22px;
+}
+.roxy-register,
+.roxy-trial-button {
   display: inline-flex;
-  height: 30px;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  border: 1px solid #dbe6f0;
-  border-radius: 7px;
-  background: #fff;
-  padding: 0 9px;
-  color: #52657b;
-  font-size: 11px;
-  text-decoration: none;
+  gap: 10px;
+  border-radius: 9px;
+  background: #1488f5;
+  padding: 10px 16px;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
 }
-.roxy-language {
-  border-color: transparent;
-  background: transparent;
-}
-.roxy-register {
-  border-color: #198df0;
-  background: linear-gradient(110deg, #18a9f5, #227af1);
-  font-weight: 700;
+.roxy-register:hover,
+.roxy-trial-button:hover {
+  background: #096ed3;
+  box-shadow: 0 4px 16px #1288f52b;
 }
 .roxy-mobile-menu,
 .roxy-mobile-nav {
   display: none;
 }
-.roxy-hero-copy {
-  position: relative;
-  z-index: 1;
-  max-width: 850px;
+.roxy-hero {
+  max-width: 1080px;
   margin: 0 auto;
+  padding: 35px 0 32px;
   text-align: center;
 }
 .roxy-hero-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #1889dd;
+  color: #1488f5;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.17em;
+  letter-spacing: 2px;
 }
-.roxy-hero-copy h1 {
-  margin: 14px 0 0;
-  background: linear-gradient(110deg, #10294d 15%, #176bb7 85%);
+.roxy-hero h1 {
+  margin: 14px 0 12px;
+  font-size: clamp(36px, 4.3vw, 62px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1.2;
+}
+.roxy-hero h1 span {
+  margin-left: 0.25em;
+  background: linear-gradient(100deg, #2164b5, #168deb);
   background-clip: text;
   color: transparent;
-  font-size: clamp(40px, 6vw, 70px);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  line-height: 1.15;
-  text-shadow: none;
 }
-.roxy-hero-copy p {
-  margin: 14px 0 0;
-  color: #64748b;
-  font-size: clamp(14px, 2vw, 18px);
-  letter-spacing: 0.04em;
+.roxy-hero h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.roxy-hero-description {
+  max-width: 830px;
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
 }
 .roxy-hero-buttons {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   margin-top: 22px;
 }
-.roxy-resource-button,
 .roxy-trial-button {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px solid #d6e4f0;
-  border-radius: 8px;
-  padding: 0 15px;
-  color: #27506f;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
+  min-height: 42px;
+  padding: 0 20px;
+  background: linear-gradient(110deg, #0d98fb, #4778ed);
+  box-shadow: 0 6px 18px #147ff526;
+  font-size: 13px;
 }
-.roxy-resource-button {
-  background: #fff;
+.roxy-workflow {
+  max-width: 1200px;
+  margin: 0 auto;
+  scroll-margin-top: 22px;
 }
-.roxy-trial-button {
-  border-color: transparent;
-  background: linear-gradient(105deg, #168fff, #8c65ee);
-  box-shadow: 0 7px 18px #297ce34a;
-}
-.roxy-hero-stats {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  max-width: 900px;
-  grid-template-columns: 1fr 1fr 1fr;
-  width: min(900px, 100%);
-  margin: 30px auto 0;
-  border-top: 1px solid #e4edf5;
-  border-bottom: 1px solid #e4edf5;
-}
-.roxy-stat-card {
+.roxy-workflow-heading {
   display: flex;
-  min-height: 102px;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  border-right: 1px solid #e4edf5;
-  padding: 12px 18px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
 }
-.roxy-stat-card:last-child {
-  border-right: 0;
-}
-.roxy-stat-icon {
-  display: grid;
-  width: 37px;
-  height: 37px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid #cce7fa;
-  border-radius: 12px;
-  background: #edf7ff;
-  color: #238be0;
-}
-.roxy-stat-card strong {
-  display: block;
-  font-size: 31px;
-  font-weight: 800;
-  line-height: 1;
-}
-.roxy-stat-card strong span {
-  font-size: 0.56em;
-}
-.roxy-stat-card p {
-  margin: 5px 0 1px;
-  color: #52657b;
-  font-size: 11px;
-}
-.roxy-stat-card small {
-  color: #8494a6;
+.section-eyebrow {
+  color: #8095ae;
   font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
 }
-.roxy-global-visual {
-  position: relative;
-  width: min(100%, 920px);
-  height: 254px;
-  margin: 8px auto 0;
-  border-radius: 28px;
-  background: radial-gradient(ellipse at center, #eff8ff 0%, #f8fbff 52%, transparent 76%);
-}
-.roxy-world-grid {
-  position: absolute;
-  inset: 6% 6% 4%;
-  overflow: hidden;
-  background-image: radial-gradient(circle, #57bcff99 1px, transparent 1.5px);
-  background-position: center;
-  background-size: 7px 7px;
-  opacity: 0.28;
-  mask-image: radial-gradient(ellipse at center, #000 10%, transparent 71%);
-}
-.roxy-world-shape {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 26% 42%, #39aefb30 0 13%, transparent 13.5%),
-    radial-gradient(ellipse at 42% 49%, #39aefb20 0 10%, transparent 10.5%),
-    radial-gradient(ellipse at 69% 40%, #39aefb23 0 18%, transparent 18.5%),
-    radial-gradient(ellipse at 79% 70%, #39aefb20 0 11%, transparent 11.5%);
-}
-.roxy-connection-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.roxy-connection-lines path {
-  fill: none;
-  stroke: #20a9ff;
-  stroke-width: 1.4;
-  opacity: 0.58;
-}
-.roxy-connection-lines circle {
-  fill: #3dc1ff;
-}
-.roxy-brand-node {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid #b5e9ff;
-  border-radius: 24px;
-  background: linear-gradient(110deg, #16aaf7, #087dd5);
-  padding: 9px 15px;
-  color: white;
-  font-size: 12px;
+.roxy-workflow-heading h2 {
+  margin: 5px 0 0;
+  font-size: 20px;
   font-weight: 700;
-  box-shadow: 0 0 24px #159dfb65;
-  transform: translate(-50%, -50%);
+  letter-spacing: -0.5px;
 }
-.roxy-creator-node {
-  position: absolute;
+.workflow-summary {
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #d8efff;
-  border-radius: 30px;
-  background: #ffffff;
-  padding: 4px 12px 4px 4px;
-  color: #19344b;
-  box-shadow: 0 8px 25px #194c711c;
+  padding-bottom: 2px;
+  color: #68819d;
+  font-size: 11px;
   white-space: nowrap;
 }
-.roxy-creator-node b,
-.roxy-creator-node small {
-  display: block;
+.roxy-workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.roxy-creator-node b {
-  font-size: 10px;
+.roxy-workflow-step {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #dfe9f4;
+  border-radius: 16px;
+  background: #ffffffec;
+  padding: 18px;
+  box-shadow: 0 7px 24px #214c7412;
+  scroll-margin-top: 22px;
 }
-.roxy-creator-node small {
-  margin-top: 2px;
-  color: #73889a;
-  font-size: 8px;
+.step-4 {
+  border-color: #bbd7fa;
+  background: linear-gradient(160deg, #fff, #f0f7ff);
 }
-.roxy-creator-face {
+.step-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.step-icon {
   display: grid;
   width: 36px;
   height: 36px;
   place-items: center;
-  border: 2px solid white;
-  border-radius: 50%;
-  color: white;
-  font-size: 10px;
-  font-weight: 800;
-  box-shadow: 0 0 0 1px #9bd9ff;
+  border: 1px solid #d5e8fc;
+  border-radius: 10px;
+  background: #edf6ff;
+  color: #1688ee;
 }
-.face-one {
-  background: linear-gradient(140deg, #ffbf82, #a84345);
+.step-2 .step-icon {
+  background: #edfaf9;
+  border-color: #cdeee8;
+  color: #119586;
 }
-.face-two {
-  background: linear-gradient(140deg, #efd09e, #735144);
+.step-3 .step-icon {
+  background: #f2f0ff;
+  border-color: #e4dffe;
+  color: #8364dd;
 }
-.face-three {
-  background: linear-gradient(140deg, #81daa7, #bd554b);
+.step-number {
+  color: #d3e1f1;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1;
 }
-.face-four {
-  background: linear-gradient(140deg, #d58cc5, #405b9d);
+.roxy-workflow-step h3 {
+  margin: 14px 0 5px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.5;
 }
-.face-five {
-  background: linear-gradient(140deg, #f2b0a1, #584378);
-}
-.creator-one {
-  top: 18%;
-  left: 6%;
-}
-.creator-two {
-  top: 5%;
-  left: 38%;
-}
-.creator-three {
-  top: 59%;
-  left: 18%;
-}
-.creator-four {
-  top: 57%;
-  right: 9%;
-}
-.creator-five {
-  top: 13%;
-  right: 4%;
-}
-.roxy-global-caption {
-  position: absolute;
-  right: 0;
-  bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #63819a;
-  font-size: 9px;
-}
-.roxy-live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #38d8b1;
-  box-shadow: 0 0 8px #38d8b1;
-}
-.roxy-platform-strip {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  min-height: 60px;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(12px, 3.1vw, 42px);
-  margin-top: auto;
-  border-top: 1px solid #e5edf5;
-  color: #52657b;
+.step-subtitle {
+  margin: 0;
+  color: #7990a9;
   font-size: 11px;
 }
-.roxy-platform-strip > span {
-  color: #8293a7;
-  font-size: 9px;
+.step-visual {
+  height: 206px;
+  margin: 18px 0 14px;
+  overflow: hidden;
+  border: 1px solid #e9f0f8;
+  border-radius: 10px;
+  background: #f6f9fd;
+  padding: 12px;
 }
-.roxy-platform-strip > div {
+.creation-visual {
+  background: radial-gradient(ellipse at 75% 70%, #dcecff, #f5f9ff 75%);
+}
+.creation-prompt {
   display: flex;
   align-items: center;
   gap: 6px;
+  border: 1px solid #e3edfb;
+  border-radius: 6px;
+  background: white;
+  padding: 8px 6px;
+  color: #587592;
+  font-size: 9px;
+  white-space: nowrap;
 }
-.roxy-platform-strip b {
-  display: grid;
-  width: 19px;
-  height: 19px;
-  place-items: center;
-  border-radius: 5px;
-  background: #fff;
-  font-size: 14px;
+.creation-prompt svg {
+  flex-shrink: 0;
+  color: #288dee;
 }
-.platform-tiktok {
-  color: #111;
+.video-composition {
+  position: relative;
+  display: flex;
+  height: 131px;
+  align-items: center;
+  justify-content: center;
+  padding-top: 5px;
 }
-.platform-youtube {
-  color: #ff0033;
+.script-sheet {
+  width: 80px;
+  transform: rotate(-9deg) translateX(9px);
+  border: 1px solid #dfeafa;
+  border-radius: 7px;
+  background: white;
+  padding: 13px 9px;
+  box-shadow: 0 4px 12px #22466c10;
 }
-.platform-instagram {
-  color: #ce318f;
+.script-sheet > span {
+  color: #7a91ad;
+  font-size: 7px;
+  letter-spacing: 1px;
 }
-.platform-facebook {
-  color: #1877f2;
+.script-sheet i {
+  display: block;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: #dfe9f4;
 }
-.platform-x {
-  color: #111;
+.script-sheet i:nth-of-type(2) {
+  width: 78%;
 }
-.roxy-scroll-cue {
+.script-sheet small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 12px;
+  color: #3187cd;
+  font-size: 8px;
+}
+.video-preview {
+  position: relative;
+  width: 79px;
+  height: 118px;
+  transform: rotate(6deg);
+  overflow: hidden;
+  border: 3px solid white;
+  border-radius: 9px;
+  background: #35546e;
+  box-shadow: 0 5px 16px #23476b2b;
+}
+.video-preview::after {
   position: absolute;
-  right: max(5vw, 24px);
-  bottom: 15px;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, #14283da8);
+  content: '';
+}
+.video-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video-ai-badge {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 5px;
+  border-radius: 3px;
+  background: #ffffffd9;
+  padding: 2px 4px;
+  color: #2c648b;
+  font-size: 6px;
+  font-weight: 700;
+}
+.video-play {
+  position: absolute;
+  z-index: 1;
+  top: 40%;
+  left: 30%;
+  color: #fff;
+}
+.video-caption {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 10px;
+  left: 0;
+  color: white;
+  font-size: 7px;
+  text-align: center;
+}
+.creation-spark {
+  position: absolute;
+  right: 8px;
+  bottom: 20px;
   display: grid;
   width: 28px;
   height: 28px;
   place-items: center;
-  border: 1px solid #ffffff40;
-  border-radius: 50%;
-  color: #bde6ff;
-}
-.roxy-scroll-cue {
-  display: none;
-}
-.roxy-feature-section {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 54px 24px 36px;
-}
-.roxy-section-heading {
-  text-align: center;
-}
-.roxy-section-heading > span,
-.roxy-workflow-heading > div > span {
-  color: #198bd0;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.17em;
-}
-.roxy-section-heading h2 {
-  margin: 8px 0 5px;
-  color: #10294d;
-  font-size: clamp(23px, 3vw, 34px);
-  font-weight: 800;
-}
-.roxy-section-heading p {
-  margin: 0;
-  color: #748598;
-  font-size: 13px;
-}
-.roxy-metric-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 27px 0 20px;
-  border: 1px solid #e8eef5;
-  border-radius: 18px;
+  border: 1px solid #d7e8ff;
+  border-radius: 8px;
   background: white;
-  padding: 14px;
-  box-shadow: 0 10px 36px #1558860b;
+  color: #5c91eb;
+  transform: rotate(10deg);
 }
-.roxy-metric-row article {
-  display: grid;
-  min-height: 64px;
-  align-content: center;
-  justify-items: center;
-  border-right: 1px solid #e7edf3;
-}
-.roxy-metric-row article:last-child {
-  border: 0;
-}
-.roxy-metric-row strong {
-  color: #112a4d;
-  font-size: 27px;
-  font-weight: 800;
-}
-.roxy-metric-row strong span {
-  font-size: 0.65em;
-}
-.roxy-metric-row article > span {
-  margin-top: 1px;
-  color: #7d8998;
-  font-size: 10px;
-}
-.roxy-workflow-card {
-  border: 1px solid #e7edf4;
-  border-radius: 19px;
-  background: white;
-  padding: 22px;
-  box-shadow: 0 12px 36px #1849750b;
-}
-.roxy-workflow-heading {
+.visual-footnote {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 16px;
+  justify-content: center;
+  gap: 5px;
+  color: #8295ad;
+  font-size: 9px;
+  line-height: 1.6;
 }
-.roxy-workflow-heading h3 {
-  margin: 4px 0 0;
-  color: #10294d;
-  font-size: 18px;
-  font-weight: 750;
-}
-.roxy-workflow-heading > a {
-  display: inline-flex;
+.distribution-source {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  color: #147fe0;
-  font-size: 11px;
-  font-weight: 700;
-  text-decoration: none;
-}
-.roxy-workflow-grid {
-  display: grid;
-  grid-template-columns: 0.72fr 1.78fr 1.2fr;
-  gap: 12px;
-}
-.roxy-workflow-step {
-  min-width: 0;
-  min-height: 250px;
-  border-radius: 13px;
-  background: #f5f7fa;
-  padding: 15px;
-}
-.roxy-step-label {
-  color: #203245;
-  font-size: 11px;
-  font-weight: 800;
-}
-.roxy-workflow-step > p {
-  margin: 6px 0 12px;
-  color: #7e8b99;
+  gap: 5px;
+  margin-bottom: 9px;
+  color: #466885;
   font-size: 10px;
 }
-.roxy-product-visual {
-  position: relative;
-  display: grid;
-  height: 154px;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid #edf0f2;
-  border-radius: 10px;
-  background: radial-gradient(circle at 55% 42%, #fff, #ecf0f4);
-}
-.roxy-product-orb {
-  position: relative;
-  width: 112px;
-  height: 98px;
-}
-.roxy-product-band {
-  position: absolute;
-  top: 9px;
-  left: 28px;
-  width: 57px;
-  height: 70px;
-  border: 12px solid #d5dde3;
-  border-bottom-color: transparent;
-  border-radius: 45px 45px 18px 18px;
-  transform: rotate(-20deg);
-}
-.roxy-product-earcup {
-  position: absolute;
-  z-index: 1;
-  top: 54px;
-  width: 28px;
-  height: 38px;
-  border: 5px solid #bcc8d1;
-  border-radius: 11px;
-  background: linear-gradient(90deg, #f9fafb, #bdc8d0);
-  box-shadow: 0 5px 10px #3b485326;
-}
-.roxy-product-earcup.left {
-  left: 15px;
-  transform: rotate(-15deg);
-}
-.roxy-product-earcup.right {
-  right: 14px;
-  transform: rotate(-15deg);
-}
-.roxy-product-caption {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  border-radius: 9px;
-  background: #273749a8;
-  padding: 4px 7px;
-  color: white;
-  font-size: 8px;
-}
-.roxy-video-step {
-  background: #f0f4f8;
-}
-.roxy-video-cards {
-  display: grid;
-  height: 182px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.roxy-video-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 9px;
-  background: #192a38;
-}
-.roxy-video-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(0.83);
-  transition: transform 0.3s;
-}
-.roxy-video-card:hover img {
-  transform: scale(1.04);
-}
-.roxy-video-language {
-  position: absolute;
-  top: 8px;
-  left: 7px;
-  border-radius: 12px;
-  background: #111b27c9;
-  padding: 4px 6px;
-  color: white;
-  font-size: 8px;
-}
-.roxy-video-play {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border: 1px solid #ffffff99;
-  border-radius: 50%;
-  background: #ffffff29;
-  color: white;
-  transform: translate(-50%, -50%);
-  backdrop-filter: blur(8px);
-}
-.roxy-video-caption {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  background: #080c11c9;
-  padding: 7px 3px;
-  color: white;
+.distribution-source > span {
+  margin-left: auto;
+  border-radius: 4px;
+  background: #e5f1ff;
+  padding: 2px 5px;
+  color: #2678ca;
   font-size: 9px;
-  text-align: center;
 }
-.roxy-publish-list {
+.platform-list {
   display: grid;
   gap: 5px;
 }
-.roxy-publish-list > div {
-  display: grid;
-  min-height: 31px;
-  grid-template-columns: 18px 1fr 1fr auto;
+.platform-row {
+  display: flex;
+  height: 26px;
   align-items: center;
-  gap: 6px;
-  border: 1px solid #e4e9ee;
-  border-radius: 7px;
+  gap: 7px;
+  border: 1px solid #e9eef6;
+  border-radius: 5px;
   background: white;
-  padding: 4px 7px;
-  font-size: 8px;
+  padding: 0 6px;
+  font-size: 10px;
 }
-.roxy-publish-list b {
+.platform-mark {
   display: grid;
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
   place-items: center;
-  border-radius: 4px;
-  background: #f1f3f6;
-  font-size: 11px;
-}
-.roxy-publish-list > div > span:nth-child(3) {
-  color: #8491a0;
-}
-.roxy-publish-list small {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: #10a96a;
-  white-space: nowrap;
-}
-.roxy-benefit-grid {
-  display: grid;
-  grid-template-columns: 1.4fr 0.9fr 1.15fr;
-  gap: 14px;
-  margin-top: 16px;
-}
-.roxy-benefit-card {
-  min-width: 0;
-  min-height: 218px;
-  border: 1px solid #e8edf3;
-  border-radius: 17px;
-  background: #fff;
-  padding: 18px;
-  box-shadow: 0 9px 30px #1849750a;
-}
-.roxy-benefit-card > span {
-  color: #1b3048;
-  font-size: 13px;
-  font-weight: 800;
-}
-.roxy-benefit-card > p {
-  margin: 4px 0 10px;
-  color: #8793a1;
-  font-size: 10px;
-}
-.roxy-chart-card svg {
-  width: 100%;
-  height: 120px;
-  margin-top: 5px;
-  overflow: visible;
-}
-.roxy-chart-labels {
-  display: flex;
-  justify-content: space-between;
-  color: #788696;
-  font-size: 8px;
-}
-.roxy-language-stack {
-  position: relative;
-  display: flex;
-  height: 92px;
-  align-items: center;
-  justify-content: center;
-  perspective: 400px;
-}
-.roxy-language-stack > div {
-  position: absolute;
-  display: flex;
-  width: 66px;
-  height: 82px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-around;
-  border: 1px solid #dbe6f3;
-  border-radius: 10px;
-  background: linear-gradient(155deg, #eaf5ff, #fff);
-  color: #29527d;
-  box-shadow: 0 7px 15px #203b5b1a;
-}
-.roxy-language-stack > div b {
-  font-size: 9px;
-}
-.stack-1 {
-  transform: translateX(-32px) rotate(-12deg);
-}
-.stack-2 {
-  z-index: 1;
-  transform: translateY(-3px);
-}
-.stack-3 {
-  transform: translateX(32px) rotate(12deg);
-}
-.roxy-language-counts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-.roxy-language-counts > div {
-  display: grid;
-  justify-items: center;
-  border-right: 1px solid #e5ebf1;
-}
-.roxy-language-counts > div:last-child {
-  border: 0;
-}
-.roxy-language-counts strong {
-  color: #162f4e;
-  font-size: 21px;
-}
-.roxy-language-counts span {
-  color: #8490a0;
-  font-size: 9px;
-}
-.roxy-savings-card {
-  background: linear-gradient(145deg, #142d51, #091a33);
+  border-radius: 5px;
   color: white;
-}
-.roxy-savings-card > span {
-  color: white;
-}
-.roxy-savings-card > p {
-  color: #a8b9d0;
-}
-.roxy-cost-row {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 9px;
-  color: #e8f0fb;
-  font-size: 10px;
-}
-.roxy-cost-bar {
-  height: 9px;
-  margin-top: 5px;
-  overflow: hidden;
-  border-radius: 9px;
-  background: #627d9f;
-}
-.roxy-cost-bar i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #849dbb;
-}
-.roxy-cost-bar.is-short {
-  background: #314d70;
-}
-.roxy-cost-bar.is-short i {
-  width: 30%;
-  border-radius: 9px;
-  background: #23a5f5;
-}
-.roxy-saving-number {
-  display: block;
-  margin-top: 9px;
-  font-size: 34px;
+  font-size: 12px;
+  font-weight: 700;
   line-height: 1;
 }
-.roxy-savings-card > small {
-  color: #a8b9d0;
+.tiktok,
+.twitter {
+  background: #182435;
+}
+.youtube {
+  background: #f24c59;
   font-size: 9px;
 }
-.roxy-bottom-cta {
-  display: flex;
-  min-height: 68px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 15px;
-  border: 1px solid #e6edf4;
-  border-radius: 15px;
-  background: #fff;
-  padding: 13px 17px;
+.instagram {
+  background: linear-gradient(35deg, #f4b24d, #dd3e87, #8c57d7);
 }
-.roxy-bottom-cta > div {
+.facebook {
+  background: #287af1;
+}
+.platform-status {
   display: flex;
   align-items: center;
-  gap: 18px;
-}
-.roxy-bottom-cta strong {
-  color: #1a3048;
-  font-size: 13px;
-}
-.roxy-bottom-cta span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #1688e5;
-  font-size: 9px;
-}
-.roxy-bottom-cta > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 7px;
-  background: linear-gradient(100deg, #149bfa, #6677f5);
-  padding: 9px 13px;
-  color: white;
-  font-size: 10px;
-  font-weight: 700;
-  text-decoration: none;
+  gap: 2px;
+  margin-left: auto;
+  color: #32998b;
+  font-size: 8px;
   white-space: nowrap;
 }
-@media (max-width: 900px) {
-  .roxy-site-nav {
-    gap: 2px;
+.visual-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #486888;
+  font-size: 10px;
+  font-weight: 600;
+}
+.visual-title > span {
+  margin-left: auto;
+  color: #9caabd;
+  font-size: 8px;
+  font-weight: 400;
+}
+.metric-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 11px;
+}
+.metric-pair > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.metric-pair small {
+  color: #8c9eb3;
+  font-size: 8px;
+}
+.metric-pair strong {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.6px;
+}
+.mini-chart {
+  display: flex;
+  height: 71px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 7px;
+  margin-top: 11px;
+  border-bottom: 1px solid #e0e9f5;
+  background: repeating-linear-gradient(0deg, transparent 0 23px, #e7eef7 23px 24px);
+}
+.mini-chart > span {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(#4a9bf5, #bddcff);
+}
+.mini-chart > span:nth-last-child(-n + 3) {
+  background: linear-gradient(#8d83ed, #cfccfb);
+}
+.chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0 8px;
+  color: #9aa9bd;
+  font-size: 7px;
+}
+.insight-visual {
+  background: linear-gradient(145deg, #f3f7ff, #eef4fd);
+}
+.insight-visual .visual-title {
+  color: #4770a1;
+}
+.insight-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+  border: 1px solid #e5edf9;
+  border-radius: 7px;
+  background: #ffffffd9;
+  padding: 8px;
+}
+.insight-item > span {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 6px;
+  background: #edf3ff;
+  color: #6385c9;
+  font-size: 9px;
+}
+.insight-item b,
+.insight-item small {
+  display: block;
+}
+.insight-item b {
+  color: #456185;
+  font-size: 10px;
+  font-weight: 600;
+}
+.insight-item small {
+  margin-top: 3px;
+  color: #96a5ba;
+  font-size: 8px;
+}
+.next-creation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 13px;
+  border: 1px solid #d2e1fa;
+  border-radius: 6px;
+  background: #e5efff;
+  padding: 8px 3px;
+  color: #3879c8;
+  font-size: 10px;
+}
+.step-description {
+  min-height: 63px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.9;
+}
+.step-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  border-top: 1px solid #edf2f8;
+  padding-top: 11px;
+  color: #4085c9;
+  font-size: 10px;
+  font-weight: 500;
+}
+.step-connector {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: -20px;
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border: 1px solid #dce8f5;
+  border-radius: 50%;
+  background: #fff;
+  color: #8faecf;
+}
+.roxy-feedback-loop {
+  position: relative;
+  display: flex;
+  min-height: 66px;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 0 32px;
+  padding-top: 27px;
+}
+.loop-line {
+  position: absolute;
+  inset: 0 0 16px;
+  border: 1px dashed #a9cbed;
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+}
+.loop-line::before {
+  position: absolute;
+  top: -1px;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border-top: 1px solid #89b4e2;
+  border-left: 1px solid #89b4e2;
+  content: '';
+}
+.loop-line::after {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #7caee1;
+  content: '';
+}
+.roxy-feedback-loop > span {
+  position: relative;
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #dbe9f8;
+  border-radius: 20px;
+  background: #f4f9ff;
+  padding: 7px 18px;
+  color: #4e88c7;
+  font-size: 11px;
+}
+.roxy-feedback-loop b {
+  font-weight: 500;
+}
+.loop-detail {
+  margin-left: 6px;
+  color: #849ab2;
+  font-size: 10px;
+}
+@media (min-width: 1440px) {
+  .roxy-hero {
+    padding-top: 46px;
+    padding-bottom: 42px;
   }
-  .roxy-site-nav a {
-    font-size: 9px;
-  }
-  .roxy-site-nav a:nth-child(n + 5) {
-    display: none;
-  }
-  .roxy-website-hero {
-    min-height: 0;
-    padding: 76px 18px 10px;
-  }
-  .roxy-hero-stats {
-    margin-top: 28px;
-  }
-  .roxy-stat-card {
-    gap: 7px;
-    padding: 10px 8px;
-  }
-  .roxy-stat-icon {
-    width: 30px;
-    height: 30px;
-  }
-  .roxy-stat-card strong {
-    font-size: 25px;
-  }
-  .roxy-stat-card small {
-    font-size: 8px;
-  }
-  .roxy-global-visual {
-    height: 230px;
+}
+@media (max-width: 1100px) {
+  .roxy-website {
+    padding-right: 24px;
+    padding-left: 24px;
   }
   .roxy-workflow-grid {
-    grid-template-columns: 0.8fr 1.4fr;
+    gap: 12px;
   }
-  .roxy-publish-step {
-    grid-column: 1 / -1;
-    min-height: auto;
+  .roxy-workflow-step {
+    padding: 14px;
   }
-  .roxy-publish-list {
-    grid-template-columns: repeat(2, 1fr);
+  .roxy-workflow-step h3 {
+    font-size: 15px;
   }
-  .roxy-benefit-grid {
-    grid-template-columns: 1fr 1fr;
+  .step-visual {
+    padding: 10px;
   }
-  .roxy-savings-card {
-    grid-column: 1 / -1;
-    min-height: 190px;
+  .step-connector {
+    right: -18px;
+  }
+  .platform-row {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 9px;
+  }
+  .platform-status {
+    font-size: 7px;
+  }
+  .creation-prompt {
+    font-size: 8px;
+  }
+  .step-description {
+    min-height: 84px;
+  }
+}
+@media (max-width: 900px) {
+  .roxy-workflow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .roxy-workflow-step {
+    padding: 20px;
+  }
+  .roxy-workflow-step h3 {
+    font-size: 18px;
+  }
+  .step-visual {
+    max-width: 320px;
+    margin-right: auto;
+    margin-left: auto;
+    padding: 12px 16px;
+  }
+  .step-description {
+    min-height: 42px;
+  }
+  .step-connector {
+    right: -23px;
+  }
+  .step-2 .step-connector {
+    display: none;
+  }
+  .workflow-summary {
+    display: none;
+  }
+  .creation-prompt,
+  .platform-row {
+    font-size: 10px;
+  }
+  .platform-status {
+    font-size: 8px;
+  }
+  .roxy-site-nav {
+    gap: 20px;
+  }
+  .roxy-hero h2 {
+    font-size: 15px;
   }
 }
 @media (max-width: 600px) {
-  .roxy-website-hero {
-    min-height: 0;
-    padding-top: 72px;
+  .roxy-website {
+    padding: 14px 20px 24px;
   }
   .roxy-site-header {
-    top: 9px;
-    width: calc(100% - 20px);
-    min-height: 48px;
-    gap: 8px;
+    min-height: 46px;
+    padding-bottom: 12px;
   }
   .roxy-site-brand {
-    font-size: 12px;
+    font-size: 19px;
   }
   .roxy-site-brand img {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
   }
   .roxy-site-nav,
   .roxy-site-actions {
@@ -1382,275 +1071,130 @@ const navItems = [
     width: 34px;
     height: 34px;
     place-items: center;
-    border: 1px solid #dbe6f0;
+    border: 1px solid #e0e9f4;
     border-radius: 7px;
-    background: #fff;
-    color: #52657b;
+    background: white;
+    color: #4f6d8b;
   }
   .roxy-mobile-nav {
     position: absolute;
-    top: 56px;
+    top: calc(100% + 8px);
     right: 0;
     left: 0;
     display: grid;
     gap: 3px;
-    border: 1px solid #e1eaf3;
+    border: 1px solid #dfebf7;
     border-radius: 12px;
-    background: rgb(255 255 255 / 98%);
+    background: white;
     padding: 9px;
-    box-shadow: 0 12px 30px #173c5b18;
+    box-shadow: 0 8px 24px #20436415;
   }
   .roxy-mobile-nav a {
     border-radius: 6px;
-    padding: 9px;
-    color: #52657b;
-    font-size: 12px;
-    text-decoration: none;
+    padding: 10px;
+    color: #4e6c8b;
+    font-size: 13px;
   }
   .roxy-mobile-nav a:hover {
-    background: #f2f8fd;
+    background: #eff6ff;
+  }
+  .roxy-hero {
+    padding: 33px 0 32px;
   }
   .roxy-hero-eyebrow {
     font-size: 8px;
-    letter-spacing: 0.11em;
+    letter-spacing: 1.4px;
   }
-  .roxy-hero-copy h1 {
-    margin-top: 12px;
-    font-size: 43px;
+  .roxy-hero h1 {
+    margin-top: 16px;
+    font-size: clamp(29px, 8vw, 44px);
+    letter-spacing: -1.5px;
   }
-  .roxy-hero-copy p {
-    max-width: 280px;
-    margin: 10px auto 0;
-    font-size: 13px;
-    line-height: 1.7;
+  .roxy-hero h1 span {
+    margin-left: 0.12em;
+  }
+  .roxy-hero h2 {
+    max-width: 340px;
+    margin: 0 auto;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .roxy-hero-description {
+    max-width: 360px;
+    font-size: 12px;
+    line-height: 1.9;
+  }
+  .desktop-break {
+    display: none;
   }
   .roxy-hero-buttons {
-    margin-top: 15px;
+    gap: 9px;
+    margin-top: 20px;
   }
-  .roxy-resource-button,
   .roxy-trial-button {
-    min-height: 36px;
-    gap: 5px;
-    padding: 0 9px;
-    font-size: 10px;
-  }
-  .roxy-hero-stats {
-    margin-top: 22px;
-  }
-  .roxy-stat-card {
-    min-height: 86px;
-    flex-direction: column;
-    gap: 3px;
-    text-align: center;
-  }
-  .roxy-stat-icon {
-    display: none;
-  }
-  .roxy-stat-card strong {
-    font-size: 23px;
-  }
-  .roxy-stat-card p {
-    font-size: 9px;
-  }
-  .roxy-stat-card small {
-    display: none;
-  }
-  .roxy-global-visual {
-    height: 210px;
-    margin-top: 2px;
-  }
-  .roxy-creator-node {
-    gap: 4px;
-    padding: 3px 7px 3px 3px;
-  }
-  .roxy-creator-face {
-    width: 28px;
-    height: 28px;
-    font-size: 8px;
-  }
-  .roxy-creator-node b {
-    font-size: 8px;
-  }
-  .roxy-creator-node small {
-    font-size: 7px;
-  }
-  .creator-one {
-    top: 13%;
-    left: 0;
-  }
-  .creator-two {
-    top: 1%;
-    left: 35%;
-  }
-  .creator-three {
-    top: 57%;
-    left: 3%;
-  }
-  .creator-four {
-    top: 58%;
-    right: 0;
-  }
-  .creator-five {
-    top: 12%;
-    right: 0;
-  }
-  .roxy-brand-node {
-    top: 42%;
-    padding: 7px 9px;
-    font-size: 9px;
-  }
-  .roxy-brand-node svg {
-    width: 15px;
-  }
-  .roxy-platform-strip {
-    min-height: 57px;
-    flex-wrap: wrap;
-    gap: 9px 12px;
-    padding: 8px 0;
-    font-size: 9px;
-  }
-  .roxy-platform-strip > span {
-    flex-basis: 100%;
-    text-align: center;
-  }
-  .roxy-platform-strip b {
-    width: 16px;
-    height: 16px;
-    font-size: 11px;
-  }
-  .roxy-scroll-cue {
-    display: none;
-  }
-  .roxy-feature-section {
-    padding: 37px 13px 22px;
-  }
-  .roxy-section-heading h2 {
-    font-size: 22px;
-  }
-  .roxy-section-heading p {
-    font-size: 10px;
-    line-height: 1.7;
-  }
-  .roxy-metric-row {
-    margin: 18px 0 13px;
-    padding: 8px 2px;
-  }
-  .roxy-metric-row article {
-    min-height: 56px;
-  }
-  .roxy-metric-row strong {
-    font-size: 20px;
-  }
-  .roxy-metric-row article > span {
-    font-size: 8px;
-  }
-  .roxy-workflow-card {
-    padding: 13px 10px;
+    gap: 7px;
+    padding: 0 13px;
+    font-size: 12px;
   }
   .roxy-workflow-heading {
-    align-items: flex-start;
+    margin-bottom: 16px;
   }
-  .roxy-workflow-heading h3 {
-    font-size: 13px;
+  .section-eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.2px;
   }
-  .roxy-workflow-heading > a {
-    gap: 3px;
-    font-size: 9px;
-    white-space: nowrap;
+  .roxy-workflow-heading h2 {
+    margin-top: 6px;
+    font-size: 18px;
   }
   .roxy-workflow-grid {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 25px;
   }
   .roxy-workflow-step {
-    min-height: auto;
-    padding: 12px;
+    padding: 20px;
   }
-  .roxy-product-visual {
-    height: 145px;
+  .step-topline {
+    margin-bottom: 2px;
   }
-  .roxy-video-cards {
-    height: 175px;
+  .step-visual {
+    max-width: none;
   }
-  .roxy-publish-step {
-    grid-column: auto;
+  .step-description {
+    min-height: 0;
+    font-size: 12px;
   }
-  .roxy-publish-list {
-    grid-template-columns: 1fr;
+  .step-subtitle {
+    font-size: 12px;
   }
-  .roxy-benefit-grid {
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
-  .roxy-benefit-card,
-  .roxy-savings-card {
-    grid-column: auto;
-    min-height: 190px;
-    padding: 15px;
-  }
-  .roxy-language-card {
-    min-height: 210px;
-  }
-  .roxy-bottom-cta {
-    align-items: flex-start;
-    padding: 12px;
-  }
-  .roxy-bottom-cta > div {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
-  }
-  .roxy-bottom-cta strong {
-    font-size: 10px;
-  }
-  .roxy-bottom-cta span {
-    flex-wrap: wrap;
-    font-size: 8px;
-  }
-  .roxy-bottom-cta > a {
-    padding: 8px 9px;
-    font-size: 9px;
-  }
-}
-@media (max-height: 760px) {
-  .roxy-website-hero {
-    padding-top: 66px;
-    padding-bottom: 8px;
-  }
-  .roxy-hero-stats {
-    margin-top: 18px;
-  }
-  .roxy-stat-card {
-    min-height: 76px;
-  }
-  .roxy-global-visual {
-    height: clamp(145px, 22vh, 190px);
-    margin-top: 4px;
-  }
-  .roxy-platform-strip {
-    min-height: 48px;
-  }
-}
-@media (max-width: 600px) and (max-height: 760px) {
-  .roxy-website-hero {
-    padding-top: 64px;
-  }
-  .roxy-hero-copy h1 {
-    font-size: 36px;
-  }
-  .roxy-hero-stats {
+  .step-label {
     margin-top: 14px;
   }
-  .roxy-stat-card {
-    min-height: 66px;
+  .step-connector,
+  .step-2 .step-connector {
+    top: auto;
+    right: calc(50% - 12px);
+    bottom: -25px;
+    display: grid;
+    transform: rotate(90deg);
   }
-  .roxy-global-visual {
-    height: 140px;
+  .roxy-feedback-loop {
+    min-height: 78px;
+    margin: 0 10px;
+    padding-top: 20px;
   }
-  .roxy-platform-strip {
-    min-height: 44px;
-    gap: 4px 10px;
-    padding: 4px 0;
+  .roxy-feedback-loop > span {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+  .loop-detail {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 9px;
+    text-align: center;
   }
 }
 </style>

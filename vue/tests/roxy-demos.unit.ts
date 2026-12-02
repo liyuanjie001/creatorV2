@@ -62,16 +62,33 @@ test('Roxy 浏览器演示独立全屏呈现，广告可打开官网演示，窗
   expect(app.text()).toContain('窗口管理');
 });
 
-test('官网仿真页展示参考内容，免费试用和注册入口指向注册模式', async () => {
+test('官网展示内容增长四步闭环，免费试用入口指向注册模式', async () => {
   const { app, router } = await open('/roxy-website-demo');
 
   expect(app.find('main.roxy-website').exists()).toBe(true);
-  expect(app.find('.roxy-feature-section').attributes('hidden')).toBeDefined();
   expect(app.find('aside[aria-label="一级导航"]').exists()).toBe(false);
-  expect(app.find('h1').text().replace(/\s+/g, '')).toBe('内容生产与矩阵分发');
-  expect(app.text()).toContain('联动全球账号与达人，让世界看见你的品牌。');
-  expect(app.text()).toContain('1800');
-  expect(app.text()).toContain('五平台矩阵分发');
+  expect(app.find('h1').text().replace(/\s+/g, '')).toBe('内容创作与矩阵分发');
+  expect(app.text()).toContain('AI 视频创作与海外社媒账号矩阵运营平台');
+  expect(app.findAll('.roxy-workflow-step').map((step) => step.find('h3').text())).toEqual([
+    'AI 创作视频',
+    '一个视频，发布 5 平台',
+    '查看内容表现',
+    '数据反哺下一轮创作',
+  ]);
+  expect(app.findAll('.platform-row')).toHaveLength(5);
+  for (const name of ['TikTok', 'YouTube', 'Instagram', 'Facebook', 'X (Twitter)']) {
+    expect(app.find('.distribution-visual').text()).toContain(name);
+  }
+  expect(app.find('.analytics-visual').text()).toContain('示例数据');
+  expect(app.find('.roxy-feedback-loop').text()).toContain('数据回到创作，增长形成闭环');
+  expect(app.find('.roxy-preview-note').exists()).toBe(false);
+  expect(app.find('.roxy-bottom-cta').exists()).toBe(false);
+  expect(app.text()).not.toContain('平台支持及可用功能以实际服务为准');
+  expect(app.text()).not.toContain('开始你的内容增长');
+  expect(app.text()).not.toContain('1800');
+  expect(app.find('.roxy-hero-buttons').findAll('a')).toHaveLength(1);
+  expect(app.find('.roxy-hero-buttons a').text()).toBe('免费试用');
+  expect(app.text()).not.toContain('了解四步流程');
 
   const trial = app.findAll('a').find((link) => link.text().includes('免费试用'));
   const trialHref = trial?.attributes('href');
@@ -84,6 +101,31 @@ test('官网仿真页展示参考内容，免费试用和注册入口指向注�
   expect(router.currentRoute.value.query.mode).toBe('register');
   expect(app.text()).toContain('创建帐号');
   expect(app.text()).toContain('注册并进入');
+});
+
+test('官网流程导航滚动到对应模块，不改变应用路由，移动菜单可关闭', async () => {
+  const { app, router } = await open('/roxy-website-demo');
+  const scroll = vi.fn();
+  const workflow = app.find('#workflow').element;
+  Object.defineProperty(workflow, 'scrollIntoView', { value: scroll, configurable: true });
+
+  await app.find('.roxy-site-nav a[href="#workflow"]').trigger('click');
+  expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+  expect(router.currentRoute.value.path).toBe('/roxy-website-demo');
+
+  const menu = app.find('.roxy-mobile-menu');
+  await menu.trigger('click');
+  expect(menu.attributes('aria-expanded')).toBe('true');
+  expect(app.find('.roxy-mobile-nav').exists()).toBe(true);
+  await app.find('.roxy-mobile-nav a[href="#workflow"]').trigger('click');
+  expect(scroll).toHaveBeenCalledTimes(2);
+  expect(app.find('.roxy-mobile-nav').exists()).toBe(false);
+  expect(menu.attributes('aria-expanded')).toBe('false');
+  expect(router.currentRoute.value.path).toBe('/roxy-website-demo');
+
+  for (const link of app.findAll('.roxy-site-nav a')) {
+    expect(app.find(link.attributes('href')!).exists()).toBe(true);
+  }
 });
 
 test('推广计划由留白分隔线独立分组，并使用彩色图标', async () => {
