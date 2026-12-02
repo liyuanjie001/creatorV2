@@ -125,14 +125,12 @@ test('第一个功能板块改为复刻爆款，保留顶部首屏和其他流�
   const { app } = await open('/roxy-website-demo');
   const section = app.find('#creation');
   expect(app.findAll('.roxy-feature-section')[0]!.attributes('id')).toBe('creation');
-  expect(section.find('h2').text().replace(/\s+/g, '')).toBe('先看见爆款，再开始创作。');
+  expect(section.find('h2').text().replace(/\s+/g, '')).toBe('降低创作成本，让好创意更快验证。');
   expect(section.find('.feature-eyebrow').text()).toBe('01 / VIRAL VIDEO REMAKE');
-  expect(section.find('.feature-description').text()).toContain('汇聚 TikTok 带货爆款视频');
-  expect(section.findAll('.feature-points h3').map((item) => item.text())).toEqual([
-    '按品类与市场发现爆款',
-    '用真实销售数据做判断',
-    '一键翻拍，从爆款出发',
-  ]);
+  expect(section.find('.feature-description').text()).toBe(
+    '借鉴 TikTok 爆款结构，减少从零策划的投入，把预算留给创意验证。',
+  );
+  expect(section.find('.feature-points').exists()).toBe(false);
   expect(section.find('.creation-layout').exists()).toBe(false);
   expect(section.text()).not.toContain('一个产品想法');
   expect(section.find('.preview-heading').text()).toContain('复刻爆款');
@@ -151,6 +149,59 @@ test('第一个功能板块改为复刻爆款，保留顶部首屏和其他流�
   expect(app.find('.roxy-feedback-loop').text()).toContain('复刻爆款');
   expect(app.find('.roxy-hero h1').text().replace(/\s+/g, '')).toBe('出海增长工作台');
   expect(app.find('#distribution .publish-metrics').exists()).toBe(true);
+});
+
+test('四步工作流用前后对比呈现用户收益，并明确标注测算口径', async () => {
+  const { app } = await open('/roxy-website-demo');
+  const scenarios = [
+    { id: 'creation', before: '¥500', after: '¥200', result: '60%', label: '单条制作成本' },
+    { id: 'distribution', before: '5次', after: '1次', result: '80%', label: '发布提交次数' },
+    { id: 'analytics', before: '60分钟', after: '10分钟', result: '83%', label: '每次报表整理用时' },
+    { id: 'insights', before: '10%', after: '20%', result: '2×', label: '有效内容占比' },
+  ];
+  expect(app.findAll('.feature-outcomes')).toHaveLength(4);
+  for (const scenario of scenarios) {
+    const section = app.get(`section#${scenario.id}`);
+    const outcomes = section.get('.feature-outcomes');
+    expect(outcomes.attributes('aria-describedby')).toBe(`outcome-note-${scenario.id}`);
+    expect(outcomes.get('.outcome-heading').text()).toContain('能为你带来什么');
+    expect(outcomes.get('.outcome-example').text()).toBe('测算示例 · 非实际效果');
+    expect(outcomes.get('.outcome-comparison dt').text()).toBe(scenario.label);
+    expect(outcomes.get('.outcome-before').text()).toBe(scenario.before);
+    expect(outcomes.get('.outcome-after').text()).toBe(scenario.after);
+    expect(outcomes.get('.outcome-gain dd').text()).toBe(scenario.result);
+    expect(outcomes.get('.outcome-note').attributes('id')).toBe(`outcome-note-${scenario.id}`);
+    expect(outcomes.get('.outcome-note').text().length).toBeGreaterThan(30);
+    expect(section.find('.feature-cta').exists()).toBe(true);
+    expect(section.find('.product-preview').exists()).toBe(true);
+  }
+  expect(app.get('#creation .outcome-note').text()).toContain('同等交付标准');
+  expect(app.get('#creation .outcome-note').text()).toContain('不保证爆款');
+  expect(app.get('#distribution .outcome-note').text()).toContain('不含适配与审核');
+  expect(app.get('#distribution .outcome-note').text()).toContain('实际支持以接入服务为准');
+  expect(app.get('#analytics .outcome-note').text()).toContain('同范围报表');
+  expect(app.get('#insights .outcome-note').text()).toContain('两轮各发布 20 条内容');
+  expect(app.get('#insights .outcome-note').text()).toContain('达标数由 2 条增至 4 条');
+  expect(app.get('#insights .outcome-note').text()).toContain('非实际效果或收益承诺');
+});
+
+test('工作流精简为一句说明，测算口径默认收起且可展开', async () => {
+  const { app } = await open('/roxy-website-demo');
+  for (const section of app.findAll('.roxy-feature-section')) {
+    expect(section.get('.feature-description').text().length).toBeLessThanOrEqual(45);
+    expect(section.find('.feature-points').exists()).toBe(false);
+    expect(section.findAll('.feature-copy > p')).toHaveLength(1);
+    const details = section.get('.outcome-details');
+    const disclosure = details.element as HTMLDetailsElement;
+    expect(disclosure.open).toBe(false);
+    expect(details.get('summary').text()).toBe('查看测算口径');
+    expect(section.get('.outcome-example').text()).toBe('测算示例 · 非实际效果');
+    await details.get('summary').trigger('click');
+    expect(disclosure.open).toBe(true);
+    expect(details.get('.outcome-note').text().length).toBeGreaterThan(30);
+    await details.get('summary').trigger('click');
+    expect(disclosure.open).toBe(false);
+  }
 });
 
 const featureActions = [
@@ -297,7 +348,8 @@ test('官网首屏说明目标用户与一站式服务，保留出海增长工�
     const section = app.find(`section#${id}`);
     expect(section.classes()).toContain('roxy-feature-section');
     expect(section.find('h2').exists()).toBe(true);
-    expect(section.findAll('.feature-points li')).toHaveLength(3);
+    expect(section.find('.feature-points').exists()).toBe(false);
+    expect(section.find('.feature-outcomes').exists()).toBe(true);
     expect(section.find('.product-preview').exists()).toBe(true);
   }
   expect(app.findAll('.roxy-feature-section')).toHaveLength(4);

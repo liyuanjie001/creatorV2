@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
-  Check,
   ChevronDown,
   Eye,
   Flame,
@@ -39,6 +38,26 @@ const heroMetrics = [
   { value: '10', label: '累计内容曝光', unit: '亿', suffix: '+', icon: Eye },
   { value: '8.6', label: '平均内容互动率', unit: '%', suffix: '', icon: Heart },
 ];
+type WorkflowOutcome = {
+  label: string;
+  before: number;
+  after: number;
+  prefix: string;
+  unit: string;
+  calculation: 'reduction' | 'multiple';
+  resultLabel: string;
+  note: string;
+};
+
+function outcomeValue(outcome: WorkflowOutcome, value: number) {
+  return `${outcome.prefix}${value}${outcome.unit}`;
+}
+
+function outcomeResult(outcome: WorkflowOutcome) {
+  if (outcome.calculation === 'multiple') return `${outcome.after / outcome.before}×`;
+  return `${Math.round(((outcome.before - outcome.after) / outcome.before) * 100)}%`;
+}
+
 const steps = [
   {
     id: 'creation',
@@ -48,14 +67,18 @@ const steps = [
     cta: { label: '一键翻拍爆款', to: '/inspiration' },
     icon: Flame,
     eyebrow: '01 / VIRAL VIDEO REMAKE',
-    headline: ['先看见爆款，', '再开始创作。'],
-    description:
-      '汇聚 TikTok 带货爆款视频，按品类与目标市场筛选。浏览量、销量、销售额一目了然——先找到被验证过的内容方向，再动手创作。',
-    points: [
-      { title: '按品类与市场发现爆款', text: '品类与国家/地区双重筛选，定位目标市场正在爆发的内容。' },
-      { title: '用真实销售数据做判断', text: '每条视频附带浏览量、销量与销售额，选题不靠感觉，靠数据。' },
-      { title: '一键翻拍，从爆款出发', text: '收藏灵感，或直接进入复刻创作，让被验证过的内容结构为你所用。' },
-    ],
+    headline: ['降低创作成本，', '让好创意更快验证。'],
+    description: '借鉴 TikTok 爆款结构，减少从零策划的投入，把预算留给创意验证。',
+    outcome: {
+      label: '单条制作成本',
+      before: 500,
+      after: 200,
+      prefix: '¥',
+      unit: '',
+      calculation: 'reduction' as const,
+      resultLabel: '示例成本减少',
+      note: '假设同等交付标准下，单条制作成本从 ¥500 降至 ¥200；仅作测算示例，非实际效果，不保证爆款。',
+    },
   },
   {
     id: 'distribution',
@@ -65,14 +88,18 @@ const steps = [
     cta: { label: '添加社媒账号', to: '/accounts' },
     icon: Send,
     eyebrow: '02 / MULTI-PLATFORM PUBLISHING',
-    headline: ['内容只创作一次，', '连接更多受众。'],
-    description:
-      '围绕 TikTok、YouTube、Instagram、Facebook 与 X 构建内容矩阵。在统一工作流中管理账号、准备文案、安排发布。',
-    points: [
-      { title: '账号集中管理，内容有序分发', text: '从一条作品出发，为不同账号准备发布内容。' },
-      { title: '同一条视频，不必同一种说法', text: '按账号配置文案与话题，让表达更贴近平台语境。' },
-      { title: '按目标市场安排发布时间', text: '使用城市时区设置排期，减少跨时区协作的反复确认。' },
-    ],
+    headline: ['少做重复发布，', '一条视频触达多平台。'],
+    description: '一次准备、统一排期，让同一条视频触达多个平台，减少重复操作。',
+    outcome: {
+      label: '发布提交次数',
+      before: 5,
+      after: 1,
+      prefix: '',
+      unit: '次',
+      calculation: 'reduction' as const,
+      resultLabel: '示例重复提交减少',
+      note: '按 1 条视频、5 个平台，5 次单独提交合并为 1 次批量提交测算；不含适配与审核，实际支持以接入服务为准。',
+    },
   },
   {
     id: 'analytics',
@@ -82,14 +109,18 @@ const steps = [
     cta: { label: '查看内容数据', to: '/analytics?tab=content' },
     icon: BarChart3,
     eyebrow: '03 / CONTENT PERFORMANCE',
-    headline: ['发布不是终点，', '看见内容的反馈。'],
-    description:
-      '播放、互动、账号表现，不再散落在不同页面。把内容放在一起比较，知道什么被看见，什么值得继续。',
-    points: [
-      { title: '一处查看，多平台内容表现', text: '将账号与作品关联，让每一条内容都有迹可循。' },
-      { title: '切换时间范围，观察变化', text: '从一周到更长周期，了解内容表现与发布节奏。' },
-      { title: '筛选、对比，找到值得关注的内容', text: '结合账号、平台与内容维度，减少手工整理报表。' },
-    ],
+    headline: ['少花时间做报表，', '更快看清内容表现。'],
+    description: '一处查看播放、互动与账号表现，把整理报表的时间留给运营决策。',
+    outcome: {
+      label: '每次报表整理用时',
+      before: 60,
+      after: 10,
+      prefix: '',
+      unit: '分钟',
+      calculation: 'reduction' as const,
+      resultLabel: '示例整理用时减少',
+      note: '假设同范围报表的整理用时由 60 分钟缩短至 10 分钟，约省 50 分钟；仅作测算示例，非实际效果。',
+    },
   },
   {
     id: 'insights',
@@ -99,13 +130,18 @@ const steps = [
     cta: { label: '开启数据分析', to: '/analytics?tab=compare&dimension=video' },
     icon: Repeat2,
     eyebrow: '04 / LEARN & CREATE AGAIN',
-    headline: ['让这一次的经验，', '成为下一次的起点。'],
-    description: '找到值得延续的主题、场景与表达方式。把复盘结果带回创作，不断尝试，让下一条视频更有方向。',
-    points: [
-      { title: '发现值得复用的创作方向', text: '对比不同选题与表现方式，从内容数据中寻找线索。' },
-      { title: '保留有效经验，也给新想法留空间', text: '围绕同一产品，尝试不同的开头、场景与叙事。' },
-      { title: '从内容复盘，回到新一轮创作', text: '让数据成为创作参考，形成可持续的内容工作流。' },
-    ],
+    headline: ['不再凭感觉试错，', '让下一轮创作有依据。'],
+    description: '找到值得复用的主题与表达，用有效内容占比指导下一轮创作。',
+    outcome: {
+      label: '有效内容占比',
+      before: 10,
+      after: 20,
+      prefix: '',
+      unit: '%',
+      calculation: 'multiple' as const,
+      resultLabel: '示例达标内容数量',
+      note: '假设两轮各发布 20 条内容，按同一自定表现标准，达标数由 2 条增至 4 条；仅展示复盘口径，非实际效果或收益承诺。',
+    },
   },
 ];
 const navItems = [
@@ -325,15 +361,34 @@ function showSection(href: string) {
             <span>{{ step.headline[1] }}</span>
           </h2>
           <p class="feature-description">{{ step.description }}</p>
-          <ul class="feature-points">
-            <li v-for="point in step.points" :key="point.title">
-              <span class="point-check"><Check :size="12" /></span>
-              <div>
-                <h3>{{ point.title }}</h3>
-                <p>{{ point.text }}</p>
+          <div class="feature-outcomes" :aria-describedby="`outcome-note-${step.id}`">
+            <div class="outcome-heading">
+              <span>能为你带来什么</span>
+              <span class="outcome-example">测算示例 · 非实际效果</span>
+            </div>
+            <dl class="outcome-metrics">
+              <div class="outcome-comparison">
+                <dt>{{ step.outcome.label }}</dt>
+                <dd>
+                  <span class="outcome-before">{{ outcomeValue(step.outcome, step.outcome.before) }}</span>
+                  <ArrowRight :size="14" aria-hidden="true" />
+                  <span class="outcome-sr-only">变为</span>
+                  <strong class="outcome-after">{{ outcomeValue(step.outcome, step.outcome.after) }}</strong>
+                </dd>
               </div>
-            </li>
-          </ul>
+              <div class="outcome-gain">
+                <dt>{{ step.outcome.resultLabel }}</dt>
+                <dd>{{ outcomeResult(step.outcome) }}</dd>
+              </div>
+            </dl>
+            <details class="outcome-details">
+              <summary>
+                查看测算口径
+                <ChevronDown :size="12" aria-hidden="true" />
+              </summary>
+              <p :id="`outcome-note-${step.id}`" class="outcome-note">{{ step.outcome.note }}</p>
+            </details>
+          </div>
           <RouterLink :to="step.cta.to" class="roxy-trial-button feature-cta">
             {{ step.cta.label }}
             <ArrowRight :size="16" aria-hidden="true" />
@@ -906,6 +961,9 @@ function showSection(href: string) {
   transform: rotate(180deg);
 }
 .roxy-feature-section {
+  --outcome-color: #2367b2;
+  --outcome-border: #dfebfa;
+  --outcome-background: #f3f8ff;
   position: relative;
   padding: 86px 24px;
   scroll-margin-top: 70px;
@@ -915,14 +973,14 @@ function showSection(href: string) {
 }
 .feature-inner {
   display: grid;
-  max-width: 1168px;
-  grid-template-columns: 0.85fr 1.35fr;
+  max-width: 1280px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
   align-items: center;
-  gap: 78px;
+  gap: 64px;
   margin: auto;
 }
 .is-reversed .feature-inner {
-  grid-template-columns: 1.35fr 0.85fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
 }
 .is-reversed .feature-copy {
   order: 2;
@@ -942,8 +1000,18 @@ function showSection(href: string) {
 .feature-distribution .feature-eyebrow {
   color: #56a395;
 }
+.feature-distribution {
+  --outcome-color: #237b6d;
+  --outcome-border: #d9ede6;
+  --outcome-background: #f1faf6;
+}
 .feature-analytics .feature-eyebrow {
   color: #8c8bca;
+}
+.feature-analytics {
+  --outcome-color: #7063b0;
+  --outcome-border: #e6e1f7;
+  --outcome-background: #f7f5fd;
 }
 .feature-insights .feature-eyebrow {
   color: #6e91c5;
@@ -964,40 +1032,112 @@ function showSection(href: string) {
   font-size: 12px;
   line-height: 2;
 }
-.feature-points {
-  display: grid;
-  gap: 20px;
-  margin: 27px 0 0;
-  padding: 0;
-  list-style: none;
+.feature-outcomes {
+  margin-top: 22px;
+  border: 1px solid var(--outcome-border);
+  border-radius: 12px;
+  background: var(--outcome-background);
+  padding: 16px;
 }
-.feature-points li {
+.outcome-heading {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--outcome-color);
+  font-size: 11px;
+  font-weight: 600;
 }
-.point-check {
+.outcome-example {
+  color: #6f8096;
+  font-size: 9px;
+  font-weight: 400;
+}
+.outcome-metrics {
   display: grid;
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
-  place-items: center;
-  margin-top: 1px;
-  border-radius: 50%;
-  background: #eaf3ff;
-  color: #6199d6;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 14px;
+  margin: 16px 0 0;
 }
-.feature-points h3 {
-  margin: 0;
-  color: #536e8b;
-  font-size: 12px;
-  font-weight: 550;
+.outcome-metrics dt {
+  color: #657a91;
+  font-size: 10px;
+  line-height: 1.6;
 }
-.feature-points p {
-  margin: 5px 0 0;
-  color: #9aa8ba;
+.outcome-metrics dd {
+  display: flex;
+  min-height: 34px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 6px 0 0;
+  color: var(--outcome-color);
+  font-variant-numeric: tabular-nums;
+}
+.outcome-comparison svg {
+  align-self: center;
+  flex-shrink: 0;
+  color: #8d9db1;
+}
+.outcome-before {
+  color: #74859a;
+  font-size: 14px;
+}
+.outcome-after {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.outcome-gain {
+  border-left: 1px solid var(--outcome-border);
+  padding-left: 14px;
+}
+.outcome-gain dd {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+}
+.outcome-note {
+  margin: 9px 0 0;
+  color: #708197;
   font-size: 10px;
   line-height: 1.8;
+}
+.outcome-details {
+  margin-top: 12px;
+}
+.outcome-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 3px;
+  color: #687e97;
+  font-size: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+.outcome-details summary::-webkit-details-marker {
+  display: none;
+}
+.outcome-details summary:hover {
+  color: var(--outcome-color);
+}
+.outcome-details summary:focus-visible {
+  outline: 2px solid var(--outcome-color);
+  outline-offset: 4px;
+}
+.outcome-details[open] summary svg {
+  transform: rotate(180deg);
+}
+.outcome-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .feature-cta {
   margin-top: 28px;
@@ -1179,7 +1319,7 @@ function showSection(href: string) {
 }
 @media (max-width: 1200px) {
   .feature-inner {
-    gap: 50px;
+    gap: 40px;
   }
   .roxy-feedback-loop,
   .roxy-faq,
@@ -1206,8 +1346,8 @@ function showSection(href: string) {
   }
   .feature-inner,
   .is-reversed .feature-inner {
-    gap: 38px;
-    grid-template-columns: 0.9fr 1.1fr;
+    gap: 28px;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
   }
   .feature-copy h2 {
     font-size: 30px;
@@ -1393,12 +1533,8 @@ function showSection(href: string) {
   .feature-description {
     max-width: 520px;
   }
-  .feature-points {
-    gap: 16px;
-    margin-top: 22px;
-  }
   .feature-demo {
-    max-width: 620px;
+    max-width: 760px;
     width: 100%;
     margin: auto;
   }
@@ -1538,12 +1674,6 @@ function showSection(href: string) {
   .feature-description {
     font-size: 11px;
   }
-  .feature-points h3 {
-    font-size: 11px;
-  }
-  .feature-points p {
-    font-size: 10px;
-  }
   .roxy-feedback-loop {
     padding: 20px 16px;
   }
@@ -1565,6 +1695,26 @@ function showSection(href: string) {
   }
   .roxy-site-footer > span:nth-child(2) {
     font-size: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .outcome-metrics {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .outcome-gain {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--outcome-border);
+    border-left: 0;
+    padding-top: 12px;
+    padding-left: 0;
+  }
+  .outcome-gain dd {
+    min-height: 0;
+    margin: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
