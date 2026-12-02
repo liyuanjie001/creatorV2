@@ -5,8 +5,8 @@ import {
   BarChart3,
   Check,
   ChevronDown,
-  Clapperboard,
   Eye,
+  Flame,
   Heart,
   Menu,
   Repeat2,
@@ -18,6 +18,7 @@ import {
 import { ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import RoxyProductPreview from '@/components/marketing/RoxyProductPreview.vue';
+import RoxyFeatureShowcase from '@/components/marketing/RoxyFeatureShowcase.vue';
 
 const mobileMenuOpen = ref(false);
 const heroPlatforms = [
@@ -33,25 +34,27 @@ const heroAccountGroups = [
   { initial: 'R', name: '区域运营号' },
 ];
 const heroMetrics = [
-  { value: '24', label: '管理账号', unit: '个', icon: UsersRound },
-  { value: '128', label: '发布内容', unit: '条', icon: Send },
-  { value: '1.2M', label: '内容播放', unit: '次', icon: Eye },
-  { value: '8.6%', label: '内容互动率', unit: '', icon: Heart },
+  { value: '2,000', label: '服务品牌与团队', unit: '', suffix: '+', icon: UsersRound },
+  { value: '100', label: '累计发布视频', unit: '万', suffix: '+', icon: Send },
+  { value: '10', label: '累计内容曝光', unit: '亿', suffix: '+', icon: Eye },
+  { value: '8.6', label: '平均内容互动率', unit: '%', suffix: '', icon: Heart },
 ];
 const steps = [
   {
     id: 'creation',
-    scene: 'create' as const,
-    title: 'AI 创作视频',
-    short: 'AI 创作',
-    icon: Clapperboard,
-    eyebrow: '01 / AI VIDEO CREATION',
-    headline: ['一个产品想法，', '多种视频表达。'],
-    description: '把产品信息、图片与参考灵感交给 AI。从脚本到分镜，让零散想法变成可以继续打磨的内容。',
+    scene: 'viral' as const,
+    title: '复刻爆款',
+    short: '复刻爆款',
+    cta: { label: '一键翻拍爆款', to: '/inspiration' },
+    icon: Flame,
+    eyebrow: '01 / VIRAL VIDEO REMAKE',
+    headline: ['先看见爆款，', '再开始创作。'],
+    description:
+      '汇聚 TikTok 带货爆款视频，按品类与目标市场筛选。浏览量、销量、销售额一目了然——先找到被验证过的内容方向，再动手创作。',
     points: [
-      { title: '从产品出发，不必从空白开始', text: '沉淀产品信息与素材，下一次创作继续复用。' },
-      { title: '快速创作，也能逐步确认', text: '自由创作与专家模式，适应不同的创作习惯。' },
-      { title: '一个卖点，尝试不同表达', text: '围绕场景、开头与叙事，探索新的创意方向。' },
+      { title: '按品类与市场发现爆款', text: '品类与国家/地区双重筛选，定位目标市场正在爆发的内容。' },
+      { title: '用真实销售数据做判断', text: '每条视频附带浏览量、销量与销售额，选题不靠感觉，靠数据。' },
+      { title: '一键翻拍，从爆款出发', text: '收藏灵感，或直接进入复刻创作，让被验证过的内容结构为你所用。' },
     ],
   },
   {
@@ -59,6 +62,7 @@ const steps = [
     scene: 'distribute' as const,
     title: '一个视频，发布 5 平台',
     short: '矩阵分发',
+    cta: { label: '添加社媒账号', to: '/accounts' },
     icon: Send,
     eyebrow: '02 / MULTI-PLATFORM PUBLISHING',
     headline: ['内容只创作一次，', '连接更多受众。'],
@@ -75,6 +79,7 @@ const steps = [
     scene: 'analytics' as const,
     title: '查看内容表现',
     short: '数据查看',
+    cta: { label: '查看内容数据', to: '/analytics?tab=content' },
     icon: BarChart3,
     eyebrow: '03 / CONTENT PERFORMANCE',
     headline: ['发布不是终点，', '看见内容的反馈。'],
@@ -91,6 +96,7 @@ const steps = [
     scene: 'insights' as const,
     title: '数据反哺下一轮创作',
     short: '复盘再创作',
+    cta: { label: '开启数据分析', to: '/analytics?tab=compare&dimension=video' },
     icon: Repeat2,
     eyebrow: '04 / LEARN & CREATE AGAIN',
     headline: ['让这一次的经验，', '成为下一次的起点。'],
@@ -210,7 +216,7 @@ function showSection(href: string) {
         <p class="roxy-hero-description">
           面向希望通过视频内容触达海外消费者的企业和个人，助力流量获取、品牌建设与销售转化。
           <br />
-          从 AI 内容创作、多账号管理，到社媒发布与数据分析，提供一站式服务。
+          从 AI 内容创作到社媒矩阵发布与数据分析，提供一站式服务。
         </p>
         <div class="roxy-hero-buttons">
           <RouterLink to="/auth?mode=register" class="roxy-trial-button">
@@ -245,28 +251,27 @@ function showSection(href: string) {
                 <span class="data-brand-mark" aria-hidden="true">R</span>
                 <div>
                   <strong>RoxyStudio</strong>
-                  <span id="hero-data-title">矩阵运营概览</span>
+                  <span id="hero-data-title">平台服务概览</span>
                 </div>
               </div>
               <span class="data-example-badge">示例数据</span>
             </div>
-            <dl class="hero-metrics">
+            <dl class="hero-metrics" aria-describedby="hero-metrics-note">
               <div v-for="metric in heroMetrics" :key="metric.label" class="hero-metric">
-                <span class="metric-icon" aria-hidden="true"><component :is="metric.icon" :size="18" /></span>
-                <dt>{{ metric.label }}</dt>
+                <dt>
+                  <span class="metric-icon" aria-hidden="true">
+                    <component :is="metric.icon" :size="15" />
+                  </span>
+                  {{ metric.label }}
+                </dt>
                 <dd>
-                  {{ metric.value }}
-                  <small v-if="metric.unit">{{ metric.unit }}</small>
+                  <span class="metric-value">{{ metric.value }}</span>
+                  <span v-if="metric.unit" class="metric-unit">{{ metric.unit }}</span>
+                  <sup v-if="metric.suffix">{{ metric.suffix }}</sup>
                 </dd>
               </div>
             </dl>
-            <p class="data-panel-footer">
-              账号统一管理
-              <span />
-              内容矩阵分发
-              <span />
-              数据集中复盘
-            </p>
+            <p id="hero-metrics-note" class="data-panel-footer">数据仅为展示示例，非平台实际运营统计</p>
           </section>
           <div class="network-platforms" aria-label="多平台分发示意">
             <span class="network-label">
@@ -287,6 +292,8 @@ function showSection(href: string) {
         </div>
       </div>
     </section>
+
+    <RoxyFeatureShowcase />
 
     <section class="page-transition" aria-label="出海增长完整工作流">
       <span class="transition-line" />
@@ -327,6 +334,10 @@ function showSection(href: string) {
               </div>
             </li>
           </ul>
+          <RouterLink :to="step.cta.to" class="roxy-trial-button feature-cta">
+            {{ step.cta.label }}
+            <ArrowRight :size="16" aria-hidden="true" />
+          </RouterLink>
         </div>
         <div class="feature-demo">
           <div class="demo-backdrop" aria-hidden="true" />
@@ -348,6 +359,10 @@ function showSection(href: string) {
           <ArrowRight v-if="index < steps.length - 1" :size="12" />
         </span>
       </div>
+      <RouterLink to="/auth?mode=register" class="roxy-trial-button loop-trial-button">
+        立即试用
+        <ArrowUpRight :size="16" aria-hidden="true" />
+      </RouterLink>
     </section>
 
     <section id="faq" class="roxy-faq" aria-labelledby="faq-title">
@@ -678,23 +693,28 @@ function showSection(href: string) {
   margin: 7px 0 0;
 }
 .hero-metric {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  column-gap: 12px;
-  align-items: center;
-  padding: 20px 8px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 28px 12px;
 }
 .hero-metric:nth-child(odd) {
   border-right: 1px solid #e9eff6;
 }
+.hero-metric:nth-child(-n + 2) {
+  border-bottom: 1px solid #e9eff6;
+}
 .hero-metric:nth-child(even) {
-  padding-left: 23px;
+  padding-left: 27px;
 }
 .metric-icon {
   display: grid;
-  width: 32px;
-  height: 32px;
-  grid-row: 1 / 3;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
   place-items: center;
   border-radius: 10px;
   background: #eaf3ff;
@@ -713,27 +733,34 @@ function showSection(href: string) {
   color: #c49169;
 }
 .hero-metric dt {
-  grid-column: 2;
-  grid-row: 2;
-  margin-top: 7px;
-  color: #8195ac;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #657d98;
   font-size: 10px;
 }
 .hero-metric dd {
-  grid-column: 2;
-  grid-row: 1;
   margin: 0;
-  color: #244a77;
+  color: #1658a5;
   font-size: clamp(26px, 3vw, 36px);
   font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -1px;
   line-height: 1.1;
+  white-space: nowrap;
 }
-.hero-metric dd small {
-  margin-left: 4px;
-  color: #8aa1bc;
-  font-size: 10px;
-  font-weight: 400;
+.metric-unit {
+  margin-left: 3px;
+  font-size: 0.65em;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+.hero-metric dd sup {
+  position: relative;
+  top: -0.45em;
+  margin-left: 3px;
+  font-size: 0.43em;
+  vertical-align: baseline;
   letter-spacing: 0;
 }
 .data-panel-footer {
@@ -972,6 +999,14 @@ function showSection(href: string) {
   font-size: 10px;
   line-height: 1.8;
 }
+.feature-cta {
+  margin-top: 28px;
+  min-height: 44px;
+}
+.feature-cta:focus-visible {
+  outline: 3px solid #96caff;
+  outline-offset: 4px;
+}
 .feature-demo {
   position: relative;
   min-width: 0;
@@ -1049,6 +1084,9 @@ function showSection(href: string) {
 }
 .loop-flow > span > svg:last-child {
   color: #b0c1d5;
+}
+.loop-trial-button {
+  flex-shrink: 0;
 }
 .roxy-faq {
   display: grid;
@@ -1270,16 +1308,16 @@ function showSection(href: string) {
     padding: 16px;
   }
   .hero-metric {
-    grid-template-columns: 24px minmax(0, 1fr);
-    column-gap: 6px;
-    padding: 18px 4px;
+    gap: 10px;
+    padding: 22px 6px;
   }
   .hero-metric:nth-child(even) {
     padding-left: 12px;
   }
   .metric-icon {
     width: 24px;
-    height: 26px;
+    height: 24px;
+    flex-basis: 24px;
     border-radius: 7px;
   }
   .metric-icon svg {
@@ -1287,6 +1325,9 @@ function showSection(href: string) {
   }
   .hero-metric dd {
     font-size: 27px;
+  }
+  .hero-metric dt {
+    gap: 6px;
   }
   .network-node {
     min-width: 108px;
@@ -1395,6 +1436,10 @@ function showSection(href: string) {
     max-width: none;
     justify-content: flex-start;
     margin: 5px 0 0;
+  }
+  .loop-trial-button {
+    width: 100%;
+    margin-top: 5px;
   }
   .roxy-faq {
     grid-template-columns: 1fr;

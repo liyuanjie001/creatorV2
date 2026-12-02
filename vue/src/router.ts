@@ -79,7 +79,7 @@ export function createAppRouter(history: RouterHistory = createWebHashHistory(),
     }
     if (!currentUser.value && to.name !== 'auth')
       return { name: 'auth', query: { redirect: to.fullPath }, replace: true };
-    if (currentUser.value && to.name === 'auth' && to.query.mode !== 'register')
+    if (currentUser.value && to.name === 'auth' && to.query.mode !== 'register' && to.query.mode !== 'login')
       return { path: unlockDestination(to.query.redirect), replace: true };
     if (to.path === '/purchase' && isTeamMember.value) return { path: '/', replace: true };
     if (to.path === '/projects/new' && !isTeamAdmin.value) return { path: '/', replace: true };

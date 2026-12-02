@@ -7,29 +7,94 @@ import {
   CirclePlay,
   Clapperboard,
   Clock3,
+  ChevronDown,
+  Flame,
   Lightbulb,
   Repeat2,
   Sparkles,
+  Star,
 } from 'lucide-vue-next';
 
 const props = defineProps<{
-  scene: 'create' | 'distribute' | 'analytics' | 'insights';
+  scene: 'create' | 'viral' | 'distribute' | 'analytics' | 'insights';
   compact?: boolean;
 }>();
 const scenes = {
   create: { title: 'AI 创作工作台', icon: Clapperboard, path: 'workspace / create' },
+  viral: { title: '复刻爆款', icon: Flame, path: 'workspace / inspiration' },
   distribute: { title: '多平台发布', icon: ArrowRight, path: 'workspace / publish' },
   analytics: { title: '内容数据总览', icon: BarChart3, path: 'workspace / analytics' },
   insights: { title: '内容复盘与新一轮创作', icon: Repeat2, path: 'workspace / insights' },
 };
 const current = computed(() => scenes[props.scene]);
-const platforms = [
-  { name: 'TikTok', mark: '♪', tone: 'black', caption: '用一条视频，分享产品的日常用法' },
-  { name: 'YouTube', mark: '▶', tone: 'red', caption: 'Shorts · 发现你的下一个日常好物' },
-  { name: 'Instagram', mark: '◎', tone: 'pink', caption: 'Reels · 把灵感带进每一天' },
-  { name: 'Facebook', mark: 'f', tone: 'blue', caption: '与你的社群分享新的产品故事' },
-  { name: 'X (Twitter)', mark: '𝕏', tone: 'black', caption: '一个想法，一段值得分享的产品故事' },
+const viralVideos = [
+  {
+    title: '晨间护肤，把产品融入日常',
+    author: '@glow.daily',
+    image: 'cover-1.jpg',
+    views: '128.6万',
+    sales: '8,420',
+    revenue: '$168,400',
+    duration: '00:32',
+  },
+  {
+    title: '好物开箱，让细节成为卖点',
+    author: '@beauty.finds',
+    image: 'cover-2.jpg',
+    views: '96.2万',
+    sales: '5,680',
+    revenue: '$113,600',
+    duration: '00:28',
+  },
 ];
+const platforms = [
+  {
+    name: 'TikTok',
+    mark: '♪',
+    tone: 'black',
+    caption: '用一条视频，分享产品的日常用法',
+    exposure: 58200,
+    interactions: 4260,
+  },
+  {
+    name: 'YouTube',
+    mark: '▶',
+    tone: 'red',
+    caption: 'Shorts · 发现你的下一个日常好物',
+    exposure: 32600,
+    interactions: 1980,
+  },
+  {
+    name: 'Instagram',
+    mark: '◎',
+    tone: 'pink',
+    caption: 'Reels · 把灵感带进每一天',
+    exposure: 21800,
+    interactions: 1580,
+  },
+  {
+    name: 'Facebook',
+    mark: 'f',
+    tone: 'blue',
+    caption: '与你的社群分享新的产品故事',
+    exposure: 9700,
+    interactions: 630,
+  },
+  {
+    name: 'X (Twitter)',
+    mark: '𝕏',
+    tone: 'black',
+    caption: '一个想法，一段值得分享的产品故事',
+    exposure: 6100,
+    interactions: 410,
+  },
+];
+const totalExposure = platforms.reduce((total, platform) => total + platform.exposure, 0);
+const totalInteractions = platforms.reduce((total, platform) => total + platform.interactions, 0);
+const interactionRate = `${((totalInteractions / totalExposure) * 100).toFixed(1)}%`;
+function formatCount(value: number) {
+  return value >= 10000 ? `${(value / 10000).toFixed(2)}万` : value.toLocaleString('en-US');
+}
 const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
 </script>
 
@@ -50,10 +115,88 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
           <component :is="current.icon" :size="16" />
           {{ current.title }}
         </span>
-        <small>{{ scene === 'analytics' || scene === 'insights' ? '示例数据' : '品牌内容项目' }}</small>
+        <small>
+          {{
+            scene === 'distribute'
+              ? '近 7 天 · 示例数据'
+              : scene === 'analytics' || scene === 'insights' || scene === 'viral'
+                ? '示例数据'
+                : '品牌内容项目'
+          }}
+        </small>
       </div>
 
-      <div v-if="scene === 'create'" class="creation-layout">
+      <div v-if="scene === 'viral'" class="viral-layout">
+        <div class="viral-filters" aria-label="筛选条件示意">
+          <span>
+            品类
+            <b>美妆个护</b>
+            <ChevronDown :size="11" aria-hidden="true" />
+          </span>
+          <span>
+            国家/地区
+            <b>美国</b>
+            <ChevronDown :size="11" aria-hidden="true" />
+          </span>
+          <small>
+            <Flame :size="11" aria-hidden="true" />
+            TikTok 带货爆款
+          </small>
+        </div>
+        <div class="viral-video-grid">
+          <article v-for="video in viralVideos" :key="video.title" class="viral-video-card">
+            <div class="viral-video-cover">
+              <img :src="`/images/creation-covers/${video.image}`" :alt="video.title" loading="lazy" />
+              <span class="viral-platform">♪ TikTok</span>
+              <span class="viral-duration">{{ video.duration }}</span>
+              <CirclePlay :size="30" aria-hidden="true" />
+              <div>
+                <b>{{ video.title }}</b>
+                <small>{{ video.author }}</small>
+              </div>
+            </div>
+            <dl class="viral-video-metrics" :aria-label="`${video.title}销售数据示意`">
+              <div>
+                <dt>浏览量</dt>
+                <dd>{{ video.views }}</dd>
+              </div>
+              <div>
+                <dt>销量</dt>
+                <dd>{{ video.sales }}</dd>
+              </div>
+              <div>
+                <dt>销售额</dt>
+                <dd>{{ video.revenue }}</dd>
+              </div>
+            </dl>
+            <div class="viral-card-actions" aria-label="操作入口示意">
+              <span>
+                <Star :size="12" aria-hidden="true" />
+                收藏灵感
+              </span>
+              <span>
+                <Repeat2 :size="12" aria-hidden="true" />
+                一键翻拍
+              </span>
+            </div>
+          </article>
+        </div>
+        <div class="viral-remake-path" aria-label="爆款复刻流程">
+          <span>
+            <Flame :size="12" aria-hidden="true" />
+            发现爆款
+          </span>
+          <ArrowRight :size="12" aria-hidden="true" />
+          <span>参考内容结构</span>
+          <ArrowRight :size="12" aria-hidden="true" />
+          <span>
+            <Sparkles :size="12" aria-hidden="true" />
+            创作自己的视频
+          </span>
+        </div>
+      </div>
+
+      <div v-else-if="scene === 'create'" class="creation-layout">
         <div class="creative-brief">
           <span class="field-label">你的创作想法</span>
           <div class="prompt-box">
@@ -110,40 +253,71 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
         </div>
       </div>
 
-      <div v-else-if="scene === 'distribute'" class="publish-layout">
-        <div class="publish-video">
-          <div class="publish-cover">
-            <img src="/images/creation-covers/cover-2.jpg" alt="待发布视频示意" loading="lazy" />
-            <CirclePlay :size="32" />
-            <span>新品日常 · 视频作品</span>
+      <template v-else-if="scene === 'distribute'">
+        <dl class="publish-metrics" aria-label="发布效果总览（示例数据）">
+          <div>
+            <dt>总曝光</dt>
+            <dd>
+              {{ formatCount(totalExposure) }}
+              <small>五平台累计曝光</small>
+            </dd>
           </div>
-          <div class="schedule-card">
-            <Clock3 :size="15" />
-            <span>
-              按目标市场排期
-              <small>每个账号，独立设置</small>
-            </span>
+          <div>
+            <dt>总互动</dt>
+            <dd>
+              {{ formatCount(totalInteractions) }}
+              <small>点赞 · 评论 · 分享 · 收藏</small>
+            </dd>
           </div>
-        </div>
-        <div class="publish-platforms">
-          <div class="results-topline">
-            <span>一条作品，多平台表达</span>
-            <span>5 平台工作流</span>
+          <div>
+            <dt>互动率</dt>
+            <dd>
+              {{ interactionRate }}
+              <small>互动量 / 曝光量</small>
+            </dd>
           </div>
-          <div v-for="platform in platforms" :key="platform.name" class="platform-row">
-            <span class="platform-mark" :class="platform.tone">{{ platform.mark }}</span>
-            <div>
-              <b>{{ platform.name }}</b>
-              <small>{{ platform.caption }}</small>
+        </dl>
+        <div class="publish-layout">
+          <div class="publish-video">
+            <div class="publish-cover">
+              <img src="/images/creation-covers/cover-2.jpg" alt="待发布视频示意" loading="lazy" />
+              <CirclePlay :size="32" />
+              <span>新品日常 · 视频作品</span>
             </div>
-            <span class="publish-status">
-              <Check :size="11" />
-              已配置
-            </span>
+            <div class="schedule-card">
+              <Clock3 :size="15" />
+              <span>
+                按目标市场排期
+                <small>每个账号，独立设置</small>
+              </span>
+            </div>
           </div>
-          <span class="publish-note">平台接入与发布能力以实际开通服务为准</span>
+          <div class="publish-platforms">
+            <div class="results-topline">
+              <span>一条作品，多平台表达</span>
+              <span>5 平台工作流</span>
+            </div>
+            <div v-for="platform in platforms" :key="platform.name" class="platform-row">
+              <span class="platform-mark" :class="platform.tone">{{ platform.mark }}</span>
+              <div class="platform-copy">
+                <b>{{ platform.name }}</b>
+                <small>{{ platform.caption }}</small>
+              </div>
+              <dl class="platform-performance" :aria-label="`${platform.name} 发布效果`">
+                <div>
+                  <dt>曝光</dt>
+                  <dd>{{ formatCount(platform.exposure) }}</dd>
+                </div>
+                <div>
+                  <dt>互动</dt>
+                  <dd>{{ formatCount(platform.interactions) }}</dd>
+                </div>
+              </dl>
+            </div>
+            <span class="publish-note">平台接入与发布能力以实际开通服务为准</span>
+          </div>
         </div>
-      </div>
+      </template>
 
       <div v-else-if="scene === 'analytics'" class="analytics-layout">
         <div class="analytics-filters">
@@ -332,6 +506,173 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
   color: #94a3b5;
   font-size: 9px;
 }
+.viral-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: #8697ab;
+  font-size: 9px;
+}
+.viral-filters > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e1eaf4;
+  border-radius: 6px;
+  padding: 7px 9px;
+  background: #fbfdff;
+}
+.viral-filters b {
+  color: #526f91;
+  font-weight: 500;
+}
+.viral-filters > small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: #be806a;
+  font-size: 8px;
+}
+.viral-video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.viral-video-card {
+  overflow: hidden;
+  border: 1px solid #e4ebf4;
+  border-radius: 10px;
+  background: white;
+}
+.viral-video-cover {
+  position: relative;
+  height: 182px;
+  overflow: hidden;
+  color: white;
+  background: #e7edf4;
+}
+.viral-video-cover::after {
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, #10293cd9);
+  content: '';
+}
+.viral-video-cover > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.viral-platform,
+.viral-duration {
+  position: absolute;
+  z-index: 1;
+  top: 9px;
+  border: 1px solid #ffffff40;
+  border-radius: 5px;
+  background: #1423338c;
+  padding: 3px 6px;
+  font-size: 8px;
+}
+.viral-platform {
+  left: 9px;
+}
+.viral-duration {
+  right: 9px;
+}
+.viral-video-cover > svg {
+  position: absolute;
+  z-index: 1;
+  top: 42%;
+  left: calc(50% - 15px);
+  filter: drop-shadow(0 2px 4px #0003);
+}
+.viral-video-cover > div {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 11px;
+  left: 10px;
+}
+.viral-video-cover b {
+  display: block;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.6;
+}
+.viral-video-cover small {
+  display: block;
+  margin-top: 3px;
+  color: #d5e1ec;
+  font-size: 8px;
+}
+.viral-video-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 12px 9px;
+}
+.viral-video-metrics dt {
+  color: #8a9bb0;
+  font-size: 8px;
+}
+.viral-video-metrics dd {
+  margin: 5px 0 0;
+  color: #426181;
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.viral-video-metrics > div:last-child dd {
+  color: #328970;
+}
+.viral-card-actions {
+  display: flex;
+  gap: 7px;
+  border-top: 1px solid #edf2f7;
+  padding: 9px;
+}
+.viral-card-actions > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #e3ebf6;
+  border-radius: 5px;
+  padding: 6px 3px;
+  color: #7087a0;
+  font-size: 9px;
+}
+.viral-card-actions > span:last-child {
+  border-color: #dceafa;
+  background: #eaf4ff;
+  color: #367cc5;
+}
+.viral-remake-path {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+  border: 1px solid #e2ebf7;
+  border-radius: 7px;
+  background: #f6faff;
+  padding: 10px 6px;
+  color: #8ca3bd;
+  font-size: 9px;
+}
+.viral-remake-path > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #587caa;
+}
 .creation-layout {
   display: grid;
   grid-template-columns: 0.95fr 1.2fr;
@@ -506,6 +847,55 @@ figcaption {
   margin: 0 3px;
   background: #cedcea;
 }
+.publish-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.publish-metrics > div {
+  min-width: 0;
+  border: 1px solid #e0ebf5;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #f1f8ff, #fbfdff);
+  padding: 11px 12px;
+}
+.publish-metrics > div:nth-child(2) {
+  background: linear-gradient(135deg, #eff9f6, #fbfdfc);
+  border-color: #deeee7;
+}
+.publish-metrics > div:nth-child(3) {
+  background: linear-gradient(135deg, #f3f2ff, #fdfcff);
+  border-color: #e8e5f6;
+}
+.publish-metrics dt {
+  color: #758ba3;
+  font-size: 10px;
+}
+.publish-metrics dd {
+  margin: 5px 0 3px;
+  color: #285c92;
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 650;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.publish-metrics > div:nth-child(2) dd {
+  color: #27816d;
+}
+.publish-metrics > div:nth-child(3) dd {
+  color: #7770b7;
+}
+.publish-metrics small {
+  display: block;
+  margin-top: 5px;
+  color: #8498ae;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
 .publish-layout {
   display: grid;
   grid-template-columns: 0.65fr 1.35fr;
@@ -590,14 +980,35 @@ figcaption {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.publish-status {
-  display: flex;
+.platform-copy {
+  flex: 1;
+}
+.platform-performance {
+  display: grid;
   flex-shrink: 0;
-  align-items: center;
-  gap: 3px;
-  margin-left: auto;
-  color: #51a28e;
+  gap: 5px;
+  margin: 0 0 0 auto;
+  min-width: 72px;
+}
+.platform-performance > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 9px;
+}
+.platform-performance dt {
+  color: #8b9db0;
   font-size: 8px;
+}
+.platform-performance dd {
+  margin: 0;
+  color: #345d86;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.platform-performance > div:last-child dd {
+  color: #348572;
 }
 .publish-note {
   display: block;
@@ -845,6 +1256,47 @@ figcaption {
     grid-template-columns: 1fr;
     gap: 18px;
   }
+  .viral-filters {
+    gap: 6px;
+  }
+  .viral-filters > small {
+    width: 100%;
+    margin-left: 0;
+  }
+  .viral-video-grid {
+    gap: 8px;
+  }
+  .viral-video-cover {
+    height: 166px;
+  }
+  .viral-video-cover b {
+    font-size: 10px;
+  }
+  .viral-video-metrics {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .viral-video-metrics > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .viral-video-metrics dd {
+    margin: 0;
+  }
+  .viral-card-actions {
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 7px;
+  }
+  .viral-card-actions > span {
+    flex-basis: 100%;
+  }
+  .viral-remake-path {
+    gap: 5px;
+    font-size: 8px;
+  }
   .creative-brief {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -880,6 +1332,16 @@ figcaption {
     grid-template-columns: 1fr;
     gap: 14px;
   }
+  .publish-metrics {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .publish-metrics > div {
+    padding: 9px 8px;
+  }
+  .publish-metrics small {
+    font-size: 7px;
+  }
   .publish-video {
     display: grid;
     grid-template-columns: 76px 1fr;
@@ -896,7 +1358,11 @@ figcaption {
     margin: 0;
   }
   .platform-row small {
-    max-width: 150px;
+    max-width: 100%;
+  }
+  .platform-row {
+    gap: 8px;
+    padding: 9px 8px;
   }
   .metrics {
     gap: 7px;

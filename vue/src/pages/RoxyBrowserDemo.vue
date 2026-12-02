@@ -111,7 +111,7 @@ const aiMenu = [
           <button
             type="button"
             class="roxy-ad-slot"
-            aria-label="了解 RoxyStudio：AI 创作视频，5 平台矩阵分发"
+            aria-label="了解 RoxyStudio：出海内容宣发，一个平台搞定"
             @click="router.push('/roxy-website-demo')"
           >
             <span class="roxy-ad-icon" aria-hidden="true">
@@ -119,10 +119,10 @@ const aiMenu = [
               <Sparkles :size="10" class="roxy-ad-spark" />
             </span>
             <span class="roxy-ad-copy">
-              <strong>AI 创作视频，5 平台矩阵分发</strong>
+              <strong>出海内容宣发，一个平台搞定</strong>
               <span class="roxy-ad-caption">
                 <b>RoxyStudio</b>
-                <span>创作 · 分发 · 数据复盘，让内容持续进阶</span>
+                <span>多账号管理 · 矩阵分发 · 数据分析</span>
               </span>
             </span>
             <span class="roxy-ad-button">
