@@ -41,11 +41,11 @@ test('Roxy 浏览器演示独立全屏呈现，广告可打开官网演示，窗
   expect(app.findAll('.roxy-window-table tbody tr')).toHaveLength(4);
 
   const ad = app.find('.roxy-ad-slot');
-  expect(ad.text()).toContain('出海内容宣发，一个平台搞定');
+  expect(ad.text()).toContain('出海增长工作台');
   expect(ad.text()).toContain('RoxyStudio');
   expect(ad.text()).toContain('多账号管理 · 矩阵分发 · 数据分析');
   expect(ad.find('.roxy-ad-button').text()).toBe('查看详情');
-  expect(ad.attributes('aria-label')).toBe('了解 RoxyStudio：出海内容宣发，一个平台搞定');
+  expect(ad.attributes('aria-label')).toBe('了解 RoxyStudio：出海增长工作台');
   expect(ad.findAll('button, a')).toHaveLength(0);
   const pushSpy = vi.spyOn(router, 'push');
   await ad.trigger('click', { button: 0 });
@@ -71,7 +71,8 @@ test('官网展示内容增长四步闭环，免费试用入口指向注册模�
 
   expect(app.find('main.roxy-website').exists()).toBe(true);
   expect(app.find('aside[aria-label="一级导航"]').exists()).toBe(false);
-  expect(app.find('h1').text().replace(/\s+/g, '')).toBe('出海内容宣发平台');
+  expect(app.find('h1').text().replace(/\s+/g, '')).toBe('出海增长工作台');
+  expect(app.find('.roxy-site-footer').text()).toContain('出海增长工作台');
   expect(app.find('.roxy-hero h2').text()).toBe('AI 视频创作与海外社媒账号矩阵运营平台');
   expect(app.find('.roxy-hero').element.nextElementSibling?.id).toBe('product-showcase');
   expect(app.find('#product-showcase [role="tablist"]').exists()).toBe(true);
@@ -148,7 +149,7 @@ test('第一个功能板块改为复刻爆款，保留顶部首屏和其他流�
   }
   expect(app.find('.roxy-site-nav a[href="#creation"]').text()).toBe('复刻爆款');
   expect(app.find('.roxy-feedback-loop').text()).toContain('复刻爆款');
-  expect(app.find('.roxy-hero h1').text().replace(/\s+/g, '')).toBe('出海内容宣发平台');
+  expect(app.find('.roxy-hero h1').text().replace(/\s+/g, '')).toBe('出海增长工作台');
   expect(app.find('#distribution .publish-metrics').exists()).toBe(true);
 });
 
@@ -235,7 +236,7 @@ test('多平台发布示意展示汇总和各平台曝光互动，且明确标�
   expect(app.findAll('.publish-metrics')).toHaveLength(1);
 });
 
-test('官网首屏说明目标用户与一站式服务，保留出海内容宣发 slogan 和环绕式连接展示', async () => {
+test('官网首屏说明目标用户与一站式服务，保留出海增长工作台 slogan 和环绕式连接展示', async () => {
   const { app, router } = await open('/roxy-website-demo');
   const hero = app.find('.roxy-hero');
   expect(hero.find('[role="tablist"]').exists()).toBe(false);

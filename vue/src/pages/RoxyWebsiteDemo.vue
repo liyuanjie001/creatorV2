@@ -209,8 +209,8 @@ function showSection(href: string) {
           ROXYSTUDIO
         </div>
         <h1 id="hero-title">
-          出海内容
-          <span>宣发平台</span>
+          出海增长
+          <span>工作台</span>
         </h1>
         <h2>AI 视频创作与海外社媒账号矩阵运营平台</h2>
         <p class="roxy-hero-description">
@@ -390,7 +390,7 @@ function showSection(href: string) {
         Roxy
         <span>Studio</span>
       </span>
-      <span>出海内容宣发平台</span>
+      <span>出海增长工作台</span>
       <a href="#faq" @click.prevent="showSection('#faq')">
         常见问题
         <ArrowUpRight :size="12" />
