@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, useId } from 'vue';
 import {
   ArrowRight,
   BarChart3,
@@ -13,15 +13,28 @@ import {
   Repeat2,
   Sparkles,
   Star,
+  Search,
+  UsersRound,
 } from 'lucide-vue-next';
 
 const props = defineProps<{
-  scene: 'create' | 'viral' | 'distribute' | 'analytics' | 'insights';
+  scene: 'create' | 'viral' | 'accounts' | 'distribute' | 'analytics' | 'insights';
   compact?: boolean;
+  efficiencyComparison?: boolean;
+  exposureTrend?: boolean;
+  workflow?: boolean;
 }>();
+const exposureGradientId = `exposure-gradient-${useId()}`;
+const exposureWeeks = [
+  { week: '第1周', value: '100万' },
+  { week: '第2周', value: '220万' },
+  { week: '第3周', value: '460万' },
+  { week: '第4周', value: '850万' },
+];
 const scenes = {
   create: { title: 'AI 创作工作台', icon: Clapperboard, path: 'workspace / create' },
   viral: { title: '复刻爆款', icon: Flame, path: 'workspace / inspiration' },
+  accounts: { title: '社媒账号管理', icon: UsersRound, path: 'workspace / accounts' },
   distribute: { title: '多平台发布', icon: ArrowRight, path: 'workspace / publish' },
   analytics: { title: '内容数据总览', icon: BarChart3, path: 'workspace / analytics' },
   insights: { title: '内容复盘与新一轮创作', icon: Repeat2, path: 'workspace / insights' },
@@ -47,6 +60,9 @@ const viralVideos = [
     duration: '00:28',
   },
 ];
+const visibleViralVideos = computed(() =>
+  props.efficiencyComparison ? viralVideos.slice(0, 1) : viralVideos,
+);
 const platforms = [
   {
     name: 'TikTok',
@@ -90,16 +106,59 @@ const platforms = [
   },
 ];
 const totalExposure = platforms.reduce((total, platform) => total + platform.exposure, 0);
+const accountExamples = [
+  { platform: 'TikTok', mark: '♪', tone: 'black', name: '品牌主账号', handle: '@roxy.brand', market: '美国' },
+  {
+    platform: 'YouTube',
+    mark: '▶',
+    tone: 'red',
+    name: '品牌视频频道',
+    handle: '@roxy.studio',
+    market: '美国',
+  },
+  {
+    platform: 'Instagram',
+    mark: '◎',
+    tone: 'pink',
+    name: '品牌生活方式',
+    handle: '@roxy.life',
+    market: '英国',
+  },
+  {
+    platform: 'Facebook',
+    mark: 'f',
+    tone: 'blue',
+    name: '品牌海外社群',
+    handle: '@roxy.community',
+    market: '加拿大',
+  },
+  { platform: 'X', mark: '𝕏', tone: 'black', name: '品牌资讯账号', handle: '@roxy.global', market: '全球' },
+];
+const accountPlatform = ref('全部平台');
+const accountQuery = ref('');
+const visibleAccounts = computed(() =>
+  accountExamples.filter(
+    (account) =>
+      (accountPlatform.value === '全部平台' || account.platform === accountPlatform.value) &&
+      `${account.name} ${account.handle} ${account.platform} ${account.market}`
+        .toLowerCase()
+        .includes(accountQuery.value.trim().toLowerCase()),
+  ),
+);
 const totalInteractions = platforms.reduce((total, platform) => total + platform.interactions, 0);
 const interactionRate = `${((totalInteractions / totalExposure) * 100).toFixed(1)}%`;
 function formatCount(value: number) {
   return value >= 10000 ? `${(value / 10000).toFixed(2)}万` : value.toLocaleString('en-US');
 }
 const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
+const visibleChartBars = computed(() => (props.workflow ? [30, 46, 61, 48, 73, 87, 100] : chartBars));
 </script>
 
 <template>
-  <div class="product-preview" :class="[{ 'is-compact': compact }, `scene-${scene}`]">
+  <div
+    class="product-preview"
+    :class="[{ 'is-compact': compact, 'workflow-preview': workflow }, `scene-${scene}`]"
+  >
     <div class="preview-toolbar">
       <span class="window-dots" aria-hidden="true">
         <i />
@@ -119,14 +178,108 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
           {{
             scene === 'distribute'
               ? '近 7 天 · 示例数据'
-              : scene === 'analytics' || scene === 'insights' || scene === 'viral'
+              : scene === 'analytics' || scene === 'insights' || scene === 'viral' || scene === 'accounts'
                 ? '示例数据'
                 : '品牌内容项目'
           }}
         </small>
       </div>
 
-      <div v-if="scene === 'viral'" class="viral-layout">
+      <div v-if="scene === 'accounts'" class="accounts-layout">
+        <div class="account-overview" aria-label="账号矩阵概览">
+          <div>
+            <span>已连接账号</span>
+            <strong>
+              5
+              <small>个</small>
+            </strong>
+          </div>
+          <div>
+            <span>覆盖社媒平台</span>
+            <strong>
+              5
+              <small>个</small>
+            </strong>
+          </div>
+          <div>
+            <span>授权状态</span>
+            <strong class="account-health">
+              <Check :size="15" />
+              全部正常
+            </strong>
+          </div>
+        </div>
+        <div class="account-filters" aria-label="筛选账号平台">
+          <button
+            v-for="platform in ['全部平台', ...accountExamples.map((account) => account.platform)]"
+            :key="platform"
+            type="button"
+            :aria-pressed="accountPlatform === platform"
+            @click="accountPlatform = platform"
+          >
+            {{ platform }}
+          </button>
+        </div>
+        <div class="account-list-heading">
+          <span>
+            账号列表
+            <small>{{ visibleAccounts.length }}</small>
+          </span>
+          <label class="account-search">
+            <Search :size="13" aria-hidden="true" />
+            <input
+              v-model="accountQuery"
+              type="search"
+              aria-label="搜索账号矩阵示例"
+              placeholder="搜索账号或市场"
+            />
+          </label>
+        </div>
+        <div class="account-table-scroll">
+          <table class="account-matrix-table" aria-label="五大平台账号管理示例">
+            <thead>
+              <tr>
+                <th scope="col">社媒账号</th>
+                <th scope="col">平台</th>
+                <th scope="col">目标市场</th>
+                <th scope="col">连接状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="account in visibleAccounts" :key="account.platform">
+                <td>
+                  <div class="account-identity">
+                    <span
+                      class="account-platform-mark"
+                      :class="`account-tone-${account.tone}`"
+                      aria-hidden="true"
+                    >
+                      {{ account.mark }}
+                    </span>
+                    <div>
+                      <strong>{{ account.name }}</strong>
+                      <small>{{ account.handle }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ account.platform }}</td>
+                <td>{{ account.market }}</td>
+                <td>
+                  <span class="account-connected">
+                    <i aria-hidden="true" />
+                    已连接
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-if="!visibleAccounts.length" class="account-empty" role="status">
+          没有匹配的账号，试试其他平台或关键词。
+        </p>
+        <p class="account-example-note">账号与连接状态均为示例，不涉及真实平台授权。</p>
+      </div>
+      <div v-else-if="scene === 'viral'" class="viral-layout">
         <div class="viral-filters" aria-label="筛选条件示意">
           <span>
             品类
@@ -143,8 +296,8 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
             TikTok 带货爆款
           </small>
         </div>
-        <div class="viral-video-grid">
-          <article v-for="video in viralVideos" :key="video.title" class="viral-video-card">
+        <div class="viral-video-grid" :class="{ 'has-efficiency-comparison': efficiencyComparison }">
+          <article v-for="video in visibleViralVideos" :key="video.title" class="viral-video-card">
             <div class="viral-video-cover">
               <img :src="`/images/creation-covers/${video.image}`" :alt="video.title" loading="lazy" />
               <span class="viral-platform">♪ TikTok</span>
@@ -180,6 +333,34 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
               </span>
             </div>
           </article>
+          <aside v-if="efficiencyComparison" class="efficiency-card" aria-label="内容制作效率对比示意">
+            <h3>同样的内容量，制作更快</h3>
+            <p class="efficiency-baseline">以传统制作耗时 100 为基准</p>
+            <dl class="efficiency-comparison">
+              <div class="efficiency-row">
+                <dt>传统逐条制作</dt>
+                <dd>100</dd>
+                <dd class="efficiency-track" aria-hidden="true">
+                  <span class="efficiency-bar is-traditional" />
+                </dd>
+              </div>
+              <div class="efficiency-row">
+                <dt>AI 批量生成与适配</dt>
+                <dd>约 30</dd>
+                <dd class="efficiency-track" aria-hidden="true">
+                  <span class="efficiency-bar is-ai" />
+                </dd>
+              </div>
+            </dl>
+            <div class="efficiency-result">
+              <strong>
+                70
+                <span>%</span>
+              </strong>
+              <p>同等内容量，制作耗时减少约 70%</p>
+            </div>
+            <small class="efficiency-note">测算示意，实际耗时因内容与任务而异</small>
+          </aside>
         </div>
         <div class="viral-remake-path" aria-label="爆款复刻流程">
           <span>
@@ -317,6 +498,44 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
             <span class="publish-note">平台接入与发布能力以实际开通服务为准</span>
           </div>
         </div>
+        <figure v-if="exposureTrend" class="exposure-trend">
+          <figcaption>
+            <strong>发布后的曝光走势</strong>
+            <span>四周增长示意 · 示例数据</span>
+          </figcaption>
+          <svg
+            viewBox="0 0 640 190"
+            :preserveAspectRatio="workflow ? 'none' : undefined"
+            role="img"
+            aria-label="曝光增长示例：第1周100万，第2周220万，第3周460万，第4周850万"
+          >
+            <defs>
+              <linearGradient :id="exposureGradientId" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#279bff" stop-opacity="0.23" />
+                <stop offset="100%" stop-color="#279bff" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <path class="exposure-grid" d="M 16 50 H 624 M 16 108 H 624 M 16 166 H 624" />
+            <path
+              d="M 80 150 L 240 131 L 400 93 L 560 30 V 166 H 80 Z"
+              :fill="`url(#${exposureGradientId})`"
+            />
+            <path class="exposure-line" d="M 80 150 L 240 131 L 400 93 L 560 30" />
+            <g class="exposure-points">
+              <circle cx="80" cy="150" r="4" />
+              <circle cx="240" cy="131" r="4" />
+              <circle cx="400" cy="93" r="4" />
+            </g>
+            <circle class="exposure-point-halo" cx="560" cy="30" r="12" />
+            <circle class="exposure-point-final" cx="560" cy="30" r="6" />
+          </svg>
+          <ol class="exposure-weeks" aria-label="四周曝光示例数据">
+            <li v-for="item in exposureWeeks" :key="item.week">
+              <span>{{ item.week }}</span>
+              <strong>{{ item.value }}</strong>
+            </li>
+          </ol>
+        </figure>
       </template>
 
       <div v-else-if="scene === 'analytics'" class="analytics-layout">
@@ -362,7 +581,7 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
           </span>
         </div>
         <div class="bar-chart" aria-label="示例播放量趋势">
-          <span v-for="(height, index) in chartBars" :key="index" :style="{ height: `${height}%` }" />
+          <span v-for="(height, index) in visibleChartBars" :key="index" :style="{ height: `${height}%` }" />
         </div>
         <div class="chart-axis">
           <span>周一</span>
@@ -372,6 +591,31 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
           <span>周五</span>
           <span>周六</span>
           <span>周日</span>
+        </div>
+        <div v-if="workflow" class="analytics-review">
+          <div class="review-heading">
+            <b>找到值得复用的内容</b>
+            <span>互动率对比 · 示例</span>
+          </div>
+          <div class="review-content-row">
+            <img src="/images/creation-covers/cover-1.jpg" alt="生活场景内容示例" loading="lazy" />
+            <span>生活场景内容</span>
+            <i><span style="width: 82%" /></i>
+            <strong>8.2%</strong>
+          </div>
+          <div class="review-content-row">
+            <img src="/images/creation-covers/cover-2.jpg" alt="产品特写内容示例" loading="lazy" />
+            <span>产品特写内容</span>
+            <i><span style="width: 51%" /></i>
+            <strong>5.1%</strong>
+          </div>
+          <div class="review-recommendation">
+            <Lightbulb :size="15" aria-hidden="true" />
+            <span>
+              <b>下轮创作建议</b>
+              保留场景化表达，测试不同开头
+            </span>
+          </div>
         </div>
       </div>
 
@@ -506,6 +750,202 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
   color: #94a3b5;
   font-size: 9px;
 }
+.account-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.account-overview > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e5edf5;
+  border-radius: 8px;
+  background: #f8fbff;
+}
+.account-overview > div > span {
+  color: #7b8da3;
+  font-size: 10px;
+}
+.account-overview strong {
+  font-size: 23px;
+  font-weight: 650;
+}
+.account-overview strong small {
+  color: #8b9bb0;
+  font-size: 10px;
+  font-weight: 400;
+}
+.account-overview .account-health {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 29px;
+  color: #2c8a72;
+  font-size: 12px;
+}
+.account-filters {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  border-bottom: 1px solid #e9eff5;
+  padding-bottom: 10px;
+}
+.account-filters button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 5px;
+  padding: 7px 9px;
+  background: transparent;
+  color: #73859b;
+  font-size: 10px;
+  cursor: pointer;
+}
+.account-filters button[aria-pressed='true'] {
+  background: #eaf2ff;
+  color: #3278cd;
+}
+.account-filters button:focus-visible,
+.account-search:focus-within {
+  outline: 2px solid #82b4f0;
+  outline-offset: 2px;
+}
+.account-list-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 12px;
+  font-weight: 600;
+}
+.account-list-heading > span > small {
+  margin-left: 4px;
+  color: #8497ae;
+  font-weight: 400;
+}
+.account-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid #e2eaf3;
+  border-radius: 6px;
+  color: #8a9bb0;
+}
+.account-search input {
+  width: 135px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #4c6481;
+  font-size: 10px;
+}
+.account-search input::placeholder {
+  color: #91a1b4;
+}
+.account-table-scroll {
+  overflow-x: auto;
+}
+.account-matrix-table {
+  width: 100%;
+  min-width: 395px;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.account-matrix-table th {
+  padding: 10px 8px;
+  background: #f7f9fc;
+  color: #8696aa;
+  text-align: left;
+  font-weight: 400;
+}
+.account-matrix-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #edf2f7;
+  color: #6e839c;
+}
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.account-identity strong {
+  display: block;
+  color: #3b5574;
+  font-size: 11px;
+  font-weight: 500;
+}
+.account-identity small {
+  display: block;
+  margin-top: 4px;
+  color: #94a3b6;
+  font-size: 9px;
+}
+.account-platform-mark {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+}
+.account-tone-black {
+  background: #202b3b;
+}
+.account-tone-red {
+  background: #ec5260;
+  font-size: 12px;
+}
+.account-tone-pink {
+  background: linear-gradient(135deg, #9263d9, #df6895, #efb577);
+}
+.account-tone-blue {
+  background: #4388e8;
+}
+.account-connected {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #358c76;
+}
+.account-connected i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #53aa8c;
+}
+.account-example-note {
+  margin: 14px 0 0;
+  color: #94a3b6;
+  font-size: 9px;
+  line-height: 1.6;
+}
+.account-empty {
+  margin: 20px 0;
+  text-align: center;
+  color: #8092a8;
+}
+@media (max-width: 600px) {
+  .account-overview {
+    gap: 6px;
+  }
+  .account-overview > div {
+    padding: 10px 7px;
+  }
+  .account-overview .account-health {
+    gap: 3px;
+    font-size: 10px;
+  }
+}
 .viral-filters {
   display: flex;
   align-items: center;
@@ -546,6 +986,89 @@ const chartBars = [30, 46, 37, 61, 48, 73, 65, 87, 70, 96, 84, 100];
   border: 1px solid #e4ebf4;
   border-radius: 10px;
   background: white;
+}
+.efficiency-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 22px;
+  background: linear-gradient(150deg, #142e53, #0b1933);
+  color: #fff;
+}
+.efficiency-card h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.efficiency-baseline {
+  margin: 6px 0 0;
+  color: #b8c8df;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.efficiency-comparison {
+  display: grid;
+  gap: 18px;
+  margin: 22px 0;
+}
+.efficiency-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 11px;
+}
+.efficiency-row dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.efficiency-track {
+  grid-column: 1 / -1;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: repeating-linear-gradient(125deg, #7e9db34a 0 1px, transparent 1px 4px), #ffffff08;
+}
+.efficiency-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.efficiency-bar.is-traditional {
+  width: 100%;
+  background: #809bbb;
+}
+.efficiency-bar.is-ai {
+  width: 30%;
+  background: #28a7f5;
+}
+.efficiency-result strong {
+  display: block;
+  font-size: 44px;
+  font-weight: 750;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.efficiency-result strong span {
+  font-size: 36px;
+}
+.efficiency-result p {
+  margin: 8px 0 0;
+  color: #d1dcee;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.efficiency-note {
+  margin-top: 12px;
+  color: #a5b7cf;
+  font-size: 9px;
+  line-height: 1.6;
 }
 .viral-video-cover {
   position: relative;
@@ -900,6 +1423,85 @@ figcaption {
   display: grid;
   grid-template-columns: 0.65fr 1.35fr;
   gap: 22px;
+}
+.exposure-trend {
+  margin: 18px 0 0;
+  border: 1px solid #e5edf6;
+  border-radius: 12px;
+  background: #fff;
+  padding: 16px 12px 14px;
+}
+.exposure-trend figcaption {
+  display: grid;
+  justify-content: stretch;
+  align-items: start;
+  gap: 5px;
+  padding: 0 6px;
+  margin: 0;
+  text-align: left;
+}
+.exposure-trend figcaption strong {
+  color: #224668;
+  font-size: 13px;
+  font-weight: 650;
+}
+.exposure-trend figcaption span {
+  color: #8a9bae;
+  font-size: 10px;
+}
+.exposure-trend svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  overflow: visible;
+}
+.exposure-grid {
+  fill: none;
+  stroke: #e2edf9;
+  stroke-dasharray: 4 5;
+  vector-effect: non-scaling-stroke;
+}
+.exposure-line {
+  fill: none;
+  stroke: #279bff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.exposure-points circle {
+  fill: #fff;
+  stroke: #279bff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.exposure-point-halo {
+  fill: #d5ebff;
+}
+.exposure-point-final {
+  fill: #279bff;
+}
+.exposure-weeks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.exposure-weeks li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 5px;
+  color: #8496aa;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.exposure-weeks strong {
+  color: #355979;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .publish-cover {
   position: relative;
@@ -1266,6 +1868,10 @@ figcaption {
   .viral-video-grid {
     gap: 8px;
   }
+  .viral-video-grid.has-efficiency-comparison {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
   .viral-video-cover {
     height: 166px;
   }
@@ -1402,6 +2008,437 @@ figcaption {
   }
   .is-compact .preview-content {
     min-height: 468px;
+  }
+}
+
+/* The four homepage illustrations share one canvas and a consistent content hierarchy. */
+.workflow-preview {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 620px;
+}
+.workflow-preview .preview-toolbar {
+  flex: 0 0 38px;
+}
+.workflow-preview .preview-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 20px;
+}
+.workflow-preview .preview-heading {
+  flex-shrink: 0;
+  min-height: 20px;
+  margin-bottom: 16px;
+}
+.workflow-preview .viral-layout,
+.workflow-preview .accounts-layout,
+.workflow-preview .analytics-layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.workflow-preview .viral-filters {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+.workflow-preview .viral-video-grid {
+  flex: 1;
+  min-height: 0;
+}
+.workflow-preview .viral-video-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.workflow-preview .viral-video-cover {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+.workflow-preview .viral-video-metrics,
+.workflow-preview .viral-card-actions {
+  flex-shrink: 0;
+}
+.workflow-preview .efficiency-card {
+  padding: 20px;
+}
+.workflow-preview .efficiency-card h3 {
+  font-size: 16px;
+}
+.workflow-preview .efficiency-result strong {
+  font-size: 38px;
+}
+.workflow-preview .efficiency-result strong span {
+  font-size: 28px;
+}
+.workflow-preview .viral-remake-path {
+  flex-shrink: 0;
+  margin-top: 12px;
+}
+.workflow-preview .account-overview {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.workflow-preview .account-overview > div {
+  gap: 6px;
+  padding: 12px;
+}
+.workflow-preview .account-filters {
+  flex-shrink: 0;
+}
+.workflow-preview .account-list-heading {
+  margin: 14px 0 10px;
+}
+.workflow-preview .account-table-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.workflow-preview .account-matrix-table {
+  min-width: 0;
+  height: 100%;
+}
+.workflow-preview .account-matrix-table td {
+  padding: 7px 6px;
+}
+.workflow-preview .account-example-note {
+  flex-shrink: 0;
+  margin-top: 12px;
+}
+.workflow-preview .publish-metrics {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+.workflow-preview .publish-metrics > div {
+  padding: 9px 10px;
+}
+.workflow-preview .publish-metrics dd {
+  font-size: 22px;
+}
+.workflow-preview .publish-metrics small {
+  margin-top: 3px;
+  font-size: 7px;
+}
+.workflow-preview .publish-layout {
+  flex-shrink: 0;
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+  gap: 12px;
+  grid-template-rows: minmax(0, 1fr);
+  height: 244px;
+}
+.workflow-preview .publish-video {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  min-height: 0;
+}
+.workflow-preview .publish-cover {
+  height: 100%;
+}
+.workflow-preview .schedule-card {
+  margin: 0;
+  padding: 8px;
+  font-size: 8px;
+}
+.workflow-preview .publish-platforms {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.workflow-preview .publish-platforms .results-topline {
+  margin-bottom: 8px;
+  font-size: 8px;
+}
+.workflow-preview .platform-row {
+  flex: 1;
+  gap: 7px;
+  min-height: 0;
+  margin-bottom: 5px;
+  padding: 5px 7px;
+}
+.workflow-preview .platform-mark {
+  width: 22px;
+  height: 22px;
+}
+.workflow-preview .platform-performance {
+  gap: 2px;
+  min-width: 61px;
+  line-height: 1.2;
+}
+.workflow-preview .platform-row b {
+  display: block;
+  line-height: 1.3;
+}
+.workflow-preview .platform-performance dd {
+  font-size: 9px;
+}
+.workflow-preview .platform-row small {
+  max-width: 140px;
+  margin-top: 2px;
+  font-size: 7px;
+  line-height: 1.3;
+}
+.workflow-preview .publish-note {
+  font-size: 7px;
+}
+.workflow-preview .exposure-trend {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 14px;
+  padding: 12px 10px;
+}
+.workflow-preview .exposure-trend figcaption {
+  flex-shrink: 0;
+  gap: 3px;
+}
+.workflow-preview .exposure-trend svg {
+  flex: 1;
+  min-height: 0;
+  height: 0;
+  margin-top: 6px;
+}
+.workflow-preview .exposure-weeks {
+  flex-shrink: 0;
+}
+.workflow-preview .analytics-filters {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+.workflow-preview .metrics {
+  flex-shrink: 0;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.workflow-preview .metrics > div {
+  padding: 10px;
+}
+.workflow-preview .bar-chart {
+  flex: 1;
+  min-height: 90px;
+  margin-top: 12px;
+}
+.analytics-review {
+  flex-shrink: 0;
+  margin-top: 16px;
+  border: 1px solid #e4ecf7;
+  border-radius: 10px;
+  background: #f9fbff;
+  padding: 12px;
+}
+.review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+.review-heading span {
+  color: #91a1b6;
+  font-size: 8px;
+}
+.review-content-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 1fr 36px;
+  align-items: center;
+  gap: 9px;
+  margin-top: 6px;
+  color: #6a819a;
+  font-size: 9px;
+}
+.review-content-row img {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.review-content-row i {
+  height: 6px;
+  border-radius: 6px;
+  background: #e8eef8;
+  overflow: hidden;
+}
+.review-content-row i span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #78a8eb;
+}
+.review-content-row:nth-of-type(3) i span {
+  background: #a8b6d9;
+}
+.review-content-row strong {
+  color: #486c96;
+  font-size: 10px;
+  text-align: right;
+}
+.review-recommendation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  border-top: 1px solid #e5edf7;
+  padding-top: 9px;
+  color: #7189a6;
+  font-size: 9px;
+}
+.review-recommendation svg {
+  flex-shrink: 0;
+  color: #7186c9;
+}
+.review-recommendation b {
+  margin-right: 10px;
+  color: #486790;
+}
+@media (max-width: 760px) {
+  .workflow-preview {
+    height: 700px;
+  }
+}
+@container (max-width: 520px) {
+  .workflow-preview .preview-content {
+    padding: 14px;
+  }
+  .workflow-preview .viral-video-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 12px;
+  }
+  .workflow-preview .viral-video-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .workflow-preview .viral-video-cover {
+    grid-row: 1 / -1;
+    height: 100%;
+  }
+  .workflow-preview .viral-video-metrics {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .workflow-preview .viral-card-actions {
+    gap: 4px;
+    padding: 6px;
+  }
+  .workflow-preview .viral-card-actions > span {
+    font-size: 8px;
+  }
+  .workflow-preview .efficiency-card {
+    padding: 16px;
+  }
+  .workflow-preview .efficiency-comparison {
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .workflow-preview .efficiency-result {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .workflow-preview .efficiency-result p {
+    margin: 0;
+    font-size: 10px;
+  }
+  .workflow-preview .account-overview {
+    gap: 6px;
+  }
+  .workflow-preview .account-overview > div {
+    padding: 10px 7px;
+  }
+  .workflow-preview .account-overview > div > span {
+    font-size: 8px;
+  }
+  .workflow-preview .account-overview .account-health {
+    font-size: 9px;
+  }
+  .workflow-preview .account-identity {
+    gap: 5px;
+  }
+  .workflow-preview .account-identity strong {
+    font-size: 9px;
+  }
+  .workflow-preview .account-identity small {
+    display: none;
+  }
+  .workflow-preview .account-platform-mark {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .workflow-preview .account-matrix-table {
+    font-size: 9px;
+  }
+  .workflow-preview .account-matrix-table th,
+  .workflow-preview .account-matrix-table td {
+    padding-right: 3px;
+    padding-left: 3px;
+  }
+  .workflow-preview .publish-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 64px minmax(0, 1fr);
+    height: 286px;
+  }
+  .workflow-preview .publish-video {
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    align-items: stretch;
+  }
+  .workflow-preview .publish-cover > span {
+    display: none;
+  }
+  .workflow-preview .platform-row small {
+    display: none;
+  }
+  .workflow-preview .platform-performance {
+    display: flex;
+    gap: 12px;
+  }
+  .workflow-preview .platform-performance > div {
+    gap: 5px;
+  }
+  .workflow-preview .publish-metrics {
+    gap: 6px;
+  }
+  .workflow-preview .publish-metrics > div {
+    padding: 9px 7px;
+  }
+  .workflow-preview .publish-metrics dd {
+    font-size: 20px;
+  }
+  .workflow-preview .publish-metrics small {
+    font-size: 7px;
+  }
+  .workflow-preview .exposure-weeks li {
+    font-size: 9px;
+  }
+  .workflow-preview .metrics {
+    gap: 6px;
+  }
+  .workflow-preview .metrics > div {
+    padding: 9px 7px;
+  }
+  .review-content-row {
+    grid-template-columns: 26px 1.4fr 1fr 32px;
+    gap: 6px;
+    font-size: 8px;
+  }
+  .review-recommendation span {
+    line-height: 1.7;
+  }
+  .review-recommendation b {
+    display: block;
   }
 }
 </style>

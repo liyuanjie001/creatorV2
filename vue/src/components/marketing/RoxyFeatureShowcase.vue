@@ -85,7 +85,7 @@ function onTabKeydown(event: KeyboardEvent, index: number) {
 </script>
 
 <template>
-  <section id="product-showcase" class="feature-showcase" aria-labelledby="showcase-title">
+  <section id="product-showcase" class="feature-showcase" aria-labelledby="showcase-title" tabindex="-1">
     <h2 id="showcase-title" class="showcase-sr-only">看看 RoxyStudio 能帮你做什么</h2>
     <div class="showcase-tabs" role="tablist" aria-label="产品使用场景演示">
       <button

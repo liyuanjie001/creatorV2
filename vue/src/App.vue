@@ -32,7 +32,8 @@ const route = useRoute();
         route.name === 'unlock' ||
         route.name === 'auth' ||
         route.name === 'roxy-browser-demo' ||
-        route.name === 'roxy-website-demo'
+        route.name === 'roxy-website-demo' ||
+        route.name === 'roxy-website-original'
       "
     />
     <template v-else-if="route.matched.length">

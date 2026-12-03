@@ -298,7 +298,7 @@ test('签到和推广入口在桌面及手机可用，签到持久化且复制�
   expect(shortPanel.y).toBeGreaterThanOrEqual(12);
   expect(shortPanel.y + shortPanel.height).toBeLessThanOrEqual(468);
   await expect(
-    page.getByRole('dialog', { name: '选择演示内容' }).getByRole('button', { name: /Roxy 官网/ }),
+    page.getByRole('dialog', { name: '选择演示内容' }).getByRole('button', { name: /Roxy 官网（1）/ }),
   ).toBeInViewport();
 });
 

@@ -90,9 +90,14 @@ function openRoxyBrowser() {
   void router.push('/roxy-browser-demo');
 }
 
-function openRoxyWebsite() {
+const websiteDemos = [
+  { label: 'Roxy 官网（1）', description: '查看原版官网', to: '/roxy-website-demo-1' },
+  { label: 'Roxy 官网（2）', description: '查看当前优化版官网', to: '/roxy-website-demo' },
+];
+
+function openRoxyWebsite(to: string) {
   closeDemoPanel();
-  void router.push('/roxy-website-demo');
+  void router.push(to);
 }
 
 onMounted(() => {
@@ -204,9 +209,11 @@ onBeforeUnmount(() => {
           </span>
         </button>
         <button
+          v-for="website in websiteDemos"
+          :key="website.to"
           type="button"
           class="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500"
-          @click="openRoxyWebsite"
+          @click="openRoxyWebsite(website.to)"
         >
           <span
             class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"
@@ -214,8 +221,8 @@ onBeforeUnmount(() => {
             <ExternalLink class="h-4 w-4" aria-hidden="true" />
           </span>
           <span>
-            <span class="block text-[13px] font-medium text-slate-700">Roxy 官网</span>
-            <span class="mt-0.5 block text-[11px] text-slate-400">查看官网风格演示</span>
+            <span class="block text-[13px] font-medium text-slate-700">{{ website.label }}</span>
+            <span class="mt-0.5 block text-[11px] text-slate-400">{{ website.description }}</span>
           </span>
         </button>
       </div>

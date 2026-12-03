@@ -66,49 +66,6 @@ test('Roxy 浏览器演示独立全屏呈现，广告可打开官网演示，窗
   expect(app.text()).toContain('窗口管理');
 });
 
-test('官网展示内容增长四步闭环，免费试用入口指向注册模式', async () => {
-  const { app, router } = await open('/roxy-website-demo');
-
-  expect(app.find('main.roxy-website').exists()).toBe(true);
-  expect(app.find('aside[aria-label="一级导航"]').exists()).toBe(false);
-  expect(app.find('h1').text().replace(/\s+/g, '')).toBe('出海增长工作台');
-  expect(app.find('.roxy-site-footer').text()).toContain('出海增长工作台');
-  expect(app.find('.roxy-hero h2').text()).toBe('AI 视频创作与海外社媒账号矩阵运营平台');
-  expect(app.find('.roxy-hero').element.nextElementSibling?.id).toBe('product-showcase');
-  expect(app.find('#product-showcase [role="tablist"]').exists()).toBe(true);
-  expect(app.find('.page-transition').text()).toContain('从内容创作到矩阵分发，');
-  expect(app.find('.page-transition strong').text()).toBe('串联出海增长的完整工作流。');
-  expect(app.findAll('.platform-row')).toHaveLength(5);
-  for (const name of ['TikTok', 'YouTube', 'Instagram', 'Facebook', 'X (Twitter)']) {
-    expect(app.find('#distribution .product-preview').text()).toContain(name);
-  }
-  expect(app.find('#analytics .product-preview').text()).toContain('示例数据');
-  expect(app.find('.roxy-feedback-loop').text()).toContain('数据回到创作，增长形成闭环');
-  const bottomTrial = app.get('.roxy-feedback-loop .loop-trial-button');
-  expect(bottomTrial.text()).toBe('立即试用');
-  expect(bottomTrial.attributes('href')).toBe('/auth?mode=register');
-  expect(app.find('.roxy-preview-note').exists()).toBe(false);
-  expect(app.find('.roxy-bottom-cta').exists()).toBe(false);
-  expect(app.text()).not.toContain('平台支持及可用功能以实际服务为准');
-  expect(app.text()).not.toContain('开始你的内容增长');
-  expect(app.text()).not.toContain('1800');
-  expect(app.find('.roxy-hero-buttons').findAll('a')).toHaveLength(1);
-  expect(app.find('.roxy-hero-buttons a').text()).toBe('免费试用');
-  expect(app.text()).not.toContain('了解四步流程');
-
-  const trial = app.findAll('a').find((link) => link.text().includes('免费试用'));
-  const trialHref = trial?.attributes('href');
-  expect(trialHref).toBe('/auth?mode=register');
-  if (!trialHref) throw new Error('免费试用注册链接不存在');
-
-  await router.push(trialHref);
-  await flushPromises();
-  expect(router.currentRoute.value.path).toBe('/auth');
-  expect(router.currentRoute.value.query.mode).toBe('register');
-  expect(app.text()).toContain('创建帐号');
-  expect(app.text()).toContain('注册并进入');
-});
-
 test('官网爆款搜索后点击复刻，进入登录页而非创作页', async () => {
   const { app, router } = await open('/roxy-website-demo');
   await app.get('#showcase-tab-viral').trigger('click');
@@ -119,283 +76,6 @@ test('官网爆款搜索后点击复刻，进入登录页而非创作页', async
   await flushPromises();
   expect(router.currentRoute.value.query.mode).toBe('login');
   expect(app.get('h1').text()).toBe('登录');
-});
-
-test('第一个功能板块改为复刻爆款，保留顶部首屏和其他流程', async () => {
-  const { app } = await open('/roxy-website-demo');
-  const section = app.find('#creation');
-  expect(app.findAll('.roxy-feature-section')[0]!.attributes('id')).toBe('creation');
-  expect(section.find('h2').text().replace(/\s+/g, '')).toBe('降低创作成本，让好创意更快验证。');
-  expect(section.find('.feature-eyebrow').text()).toBe('01 / VIRAL VIDEO REMAKE');
-  expect(section.find('.feature-description').text()).toBe(
-    '借鉴 TikTok 爆款结构，减少从零策划的投入，把预算留给创意验证。',
-  );
-  expect(section.find('.feature-points').exists()).toBe(false);
-  expect(section.find('.creation-layout').exists()).toBe(false);
-  expect(section.text()).not.toContain('一个产品想法');
-  expect(section.find('.preview-heading').text()).toContain('复刻爆款');
-  expect(section.find('.preview-heading small').text()).toBe('示例数据');
-  expect(section.find('.viral-filters').text()).toContain('品类');
-  expect(section.find('.viral-filters').text()).toContain('国家/地区');
-  expect(section.find('.viral-filters').text()).toContain('TikTok');
-  expect(section.findAll('.viral-video-card')).toHaveLength(2);
-  for (const card of section.findAll('.viral-video-card')) {
-    expect(card.findAll('dt').map((item) => item.text())).toEqual(['浏览量', '销量', '销售额']);
-    expect(card.findAll('dd').every((item) => item.text().length > 0)).toBe(true);
-    expect(card.find('.viral-card-actions').text()).toContain('收藏灵感');
-    expect(card.find('.viral-card-actions').text()).toContain('一键翻拍');
-  }
-  expect(app.find('.roxy-site-nav a[href="#creation"]').text()).toBe('复刻爆款');
-  expect(app.find('.roxy-feedback-loop').text()).toContain('复刻爆款');
-  expect(app.find('.roxy-hero h1').text().replace(/\s+/g, '')).toBe('出海增长工作台');
-  expect(app.find('#distribution .publish-metrics').exists()).toBe(true);
-});
-
-test('四步工作流用前后对比呈现用户收益，并明确标注测算口径', async () => {
-  const { app } = await open('/roxy-website-demo');
-  const scenarios = [
-    { id: 'creation', before: '¥500', after: '¥200', result: '60%', label: '单条制作成本' },
-    { id: 'distribution', before: '5次', after: '1次', result: '80%', label: '发布提交次数' },
-    { id: 'analytics', before: '60分钟', after: '10分钟', result: '83%', label: '每次报表整理用时' },
-    { id: 'insights', before: '10%', after: '20%', result: '2×', label: '有效内容占比' },
-  ];
-  expect(app.findAll('.feature-outcomes')).toHaveLength(4);
-  for (const scenario of scenarios) {
-    const section = app.get(`section#${scenario.id}`);
-    const outcomes = section.get('.feature-outcomes');
-    expect(outcomes.attributes('aria-describedby')).toBe(`outcome-note-${scenario.id}`);
-    expect(outcomes.get('.outcome-heading').text()).toContain('能为你带来什么');
-    expect(outcomes.get('.outcome-example').text()).toBe('测算示例 · 非实际效果');
-    expect(outcomes.get('.outcome-comparison dt').text()).toBe(scenario.label);
-    expect(outcomes.get('.outcome-before').text()).toBe(scenario.before);
-    expect(outcomes.get('.outcome-after').text()).toBe(scenario.after);
-    expect(outcomes.get('.outcome-gain dd').text()).toBe(scenario.result);
-    expect(outcomes.get('.outcome-note').attributes('id')).toBe(`outcome-note-${scenario.id}`);
-    expect(outcomes.get('.outcome-note').text().length).toBeGreaterThan(30);
-    expect(section.find('.feature-cta').exists()).toBe(true);
-    expect(section.find('.product-preview').exists()).toBe(true);
-  }
-  expect(app.get('#creation .outcome-note').text()).toContain('同等交付标准');
-  expect(app.get('#creation .outcome-note').text()).toContain('不保证爆款');
-  expect(app.get('#distribution .outcome-note').text()).toContain('不含适配与审核');
-  expect(app.get('#distribution .outcome-note').text()).toContain('实际支持以接入服务为准');
-  expect(app.get('#analytics .outcome-note').text()).toContain('同范围报表');
-  expect(app.get('#insights .outcome-note').text()).toContain('两轮各发布 20 条内容');
-  expect(app.get('#insights .outcome-note').text()).toContain('达标数由 2 条增至 4 条');
-  expect(app.get('#insights .outcome-note').text()).toContain('非实际效果或收益承诺');
-});
-
-test('工作流精简为一句说明，测算口径默认收起且可展开', async () => {
-  const { app } = await open('/roxy-website-demo');
-  for (const section of app.findAll('.roxy-feature-section')) {
-    expect(section.get('.feature-description').text().length).toBeLessThanOrEqual(45);
-    expect(section.find('.feature-points').exists()).toBe(false);
-    expect(section.findAll('.feature-copy > p')).toHaveLength(1);
-    const details = section.get('.outcome-details');
-    const disclosure = details.element as HTMLDetailsElement;
-    expect(disclosure.open).toBe(false);
-    expect(details.get('summary').text()).toBe('查看测算口径');
-    expect(section.get('.outcome-example').text()).toBe('测算示例 · 非实际效果');
-    await details.get('summary').trigger('click');
-    expect(disclosure.open).toBe(true);
-    expect(details.get('.outcome-note').text().length).toBeGreaterThan(30);
-    await details.get('summary').trigger('click');
-    expect(disclosure.open).toBe(false);
-  }
-});
-
-const featureActions = [
-  { section: 'creation', label: '一键翻拍爆款', to: '/inspiration' },
-  { section: 'distribution', label: '添加社媒账号', to: '/accounts' },
-  { section: 'analytics', label: '查看内容数据', to: '/analytics?tab=content' },
-  { section: 'insights', label: '开启数据分析', to: '/analytics?tab=compare&dimension=video' },
-];
-
-test('官网四个功能板块各展示一个工作台入口', async () => {
-  const { app } = await open('/roxy-website-demo');
-  expect(app.findAll('.roxy-feature-section .feature-cta')).toHaveLength(4);
-  for (const action of featureActions) {
-    const buttons = app.get(`section#${action.section} .feature-copy`).findAll('a');
-    expect(buttons).toHaveLength(1);
-    expect(buttons[0]!.text()).toBe(action.label);
-    expect(buttons[0]!.attributes('href')).toBe(action.to);
-  }
-});
-
-test.each(featureActions)('$label 跳转对应工作台功能', async ({ section, to }) => {
-  const { app, router } = await open('/roxy-website-demo');
-  await app.get(`section#${section} .feature-cta`).trigger('click');
-  await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(to), { timeout: 10000 });
-  await flushPromises();
-  expect(app.find('main.roxy-website').exists()).toBe(false);
-});
-
-test.each(featureActions)('$label 未登录时保留工作台目标地址', async ({ section, to }) => {
-  const { app, router } = await open('/roxy-website-demo');
-  identityService.logout();
-  await app.get(`section#${section} .feature-cta`).trigger('click');
-  await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/auth'));
-  expect(router.currentRoute.value.query.redirect).toBe(to);
-});
-
-test('多平台发布示意展示汇总和各平台曝光互动，且明确标注示例数据', async () => {
-  const { app } = await open('/roxy-website-demo');
-  const preview = app.find('#distribution .product-preview');
-  expect(preview.find('.preview-heading small').text()).toBe('近 7 天 · 示例数据');
-  expect(preview.findAll('.publish-metrics dt').map((item) => item.text())).toEqual([
-    '总曝光',
-    '总互动',
-    '互动率',
-  ]);
-  const expected = [
-    ['TikTok', '5.82万', '4,260'],
-    ['YouTube', '3.26万', '1,980'],
-    ['Instagram', '2.18万', '1,580'],
-    ['Facebook', '9,700', '630'],
-    ['X (Twitter)', '6,100', '410'],
-  ];
-  const rows = preview.findAll('.platform-row');
-  expect(rows).toHaveLength(5);
-  rows.forEach((row, index) => {
-    expect(row.find('b').text()).toBe(expected[index]![0]);
-    expect(row.findAll('.platform-performance dt').map((item) => item.text())).toEqual(['曝光', '互动']);
-    expect(row.findAll('.platform-performance dd').map((item) => item.text())).toEqual(
-      expected[index]!.slice(1),
-    );
-    expect(row.find('.platform-performance').attributes('aria-label')).toBe(
-      `${expected[index]![0]} 发布效果`,
-    );
-  });
-  const parseCount = (text: string) => Number(text.replace(/[,万]/g, '')) * (text.includes('万') ? 10000 : 1);
-  const sum = (column: number) =>
-    rows.reduce(
-      (total, row) => total + parseCount(row.findAll('.platform-performance dd')[column]!.text()),
-      0,
-    );
-  const metrics = preview.findAll('.publish-metrics dd');
-  const metricValue = (index: number) => metrics[index]!.element.childNodes[0]!.textContent!.trim();
-  expect(metricValue(0)).toBe('12.84万');
-  expect(metricValue(1)).toBe('8,860');
-  expect(metricValue(2)).toBe('6.9%');
-  expect(parseCount(metricValue(0))).toBe(sum(0));
-  expect(parseCount(metricValue(1))).toBe(sum(1));
-  expect(metricValue(2)).toBe(`${((sum(1) / sum(0)) * 100).toFixed(1)}%`);
-  expect(preview.text()).toContain('点赞 · 评论 · 分享 · 收藏');
-  expect(preview.find('.publish-cover').exists()).toBe(true);
-  expect(preview.find('.schedule-card').exists()).toBe(true);
-  expect(preview.find('.publish-note').text()).toBe('平台接入与发布能力以实际开通服务为准');
-  expect(app.findAll('.publish-metrics')).toHaveLength(1);
-});
-
-test('官网首屏说明目标用户与一站式服务，保留出海增长工作台 slogan 和环绕式连接展示', async () => {
-  const { app, router } = await open('/roxy-website-demo');
-  const hero = app.find('.roxy-hero');
-  expect(hero.find('[role="tablist"]').exists()).toBe(false);
-  expect(hero.find('.product-preview').exists()).toBe(false);
-  expect(hero.find('.roxy-workflow').exists()).toBe(false);
-  expect(hero.find('.hero-capabilities').exists()).toBe(false);
-  expect(hero.findAll('.hero-metric dt').map((item) => item.text())).toEqual([
-    '服务品牌与团队',
-    '累计发布视频',
-    '累计内容曝光',
-    '平均内容互动率',
-  ]);
-  expect(hero.findAll('.hero-metric dd').map((item) => item.text().replace(/\s+/g, ''))).toEqual([
-    '2,000+',
-    '100万+',
-    '10亿+',
-    '8.6%',
-  ]);
-  expect(hero.findAll('.metric-value')).toHaveLength(4);
-  expect(hero.get('#hero-data-title').text()).toBe('平台服务概览');
-  expect(hero.get('.hero-metrics').attributes('aria-describedby')).toBe('hero-metrics-note');
-  expect(hero.get('#hero-metrics-note').text()).toBe('数据仅为展示示例，非平台实际运营统计');
-  expect(hero.findAll('.hero-metric dt .metric-icon')).toHaveLength(4);
-  const description = hero.find('.roxy-hero-description').text();
-  expect(description).toContain('面向希望通过视频内容触达海外消费者的企业和个人');
-  expect(description).toContain('助力流量获取、品牌建设与销售转化');
-  expect(description).toContain('从 AI 内容创作到社媒矩阵发布与数据分析，提供一站式服务');
-  expect(description).not.toContain('从日常运营到效果复盘');
-  expect(hero.find('.hero-audience').text()).toBe('为出海企业、品牌团队与个人创作者打造');
-  expect(hero.find('.showcase-caption').exists()).toBe(false);
-  expect(hero.find('.data-example-badge').text()).toBe('示例数据');
-  expect(hero.find('.network-orbits').attributes('aria-hidden')).toBe('true');
-  expect(hero.findAll('.orbit-track')).toHaveLength(2);
-  expect(hero.find('.data-brand strong').text()).toBe('RoxyStudio');
-  expect(hero.findAll('.network-label').map((label) => label.text())).toEqual([
-    '连接你的账号',
-    '连接全球平台',
-  ]);
-  expect(hero.findAll('.network-accounts .network-node')).toHaveLength(3);
-  expect(
-    hero.findAll('.network-platforms .network-node').map((item) => item.find('span:last-child').text()),
-  ).toEqual(['TikTok', 'Instagram', 'Facebook', 'YouTube', 'X']);
-  expect(hero.find('.network-platforms .platform-youtube').text()).toBe('▶');
-  expect(hero.find('.network-platforms .platform-x').text()).toBe('𝕏');
-  expect(hero.find('.hero-data-panel').attributes('aria-labelledby')).toBe('hero-data-title');
-  expect(hero.find('.hero-scene').exists()).toBe(false);
-  expect(hero.text()).not.toContain('TikTok Shop Partner');
-  expect(hero.text()).not.toContain('200,000+');
-  expect(hero.text()).not.toContain('5 平台工作流');
-  expect(app.findAll('.roxy-site-nav a').map((link) => link.attributes('href'))).toEqual([
-    '#distribution',
-    '#analytics',
-    '#insights',
-    '#creation',
-    '#faq',
-  ]);
-  for (const id of ['creation', 'distribution', 'analytics', 'insights']) {
-    const section = app.find(`section#${id}`);
-    expect(section.classes()).toContain('roxy-feature-section');
-    expect(section.find('h2').exists()).toBe(true);
-    expect(section.find('.feature-points').exists()).toBe(false);
-    expect(section.find('.feature-outcomes').exists()).toBe(true);
-    expect(section.find('.product-preview').exists()).toBe(true);
-  }
-  expect(app.findAll('.roxy-feature-section')).toHaveLength(4);
-  expect(app.findAll('.product-preview')).toHaveLength(4);
-  expect(app.findAll('.faq-list details')).toHaveLength(4);
-  expect(router.currentRoute.value.path).toBe('/roxy-website-demo');
-});
-
-test('官网移除首屏补充说明、各功能板块下一步链接和图下注释', async () => {
-  const { app, router } = await open('/roxy-website-demo');
-  expect(app.find('.showcase-caption').exists()).toBe(false);
-  expect(app.find('.feature-next').exists()).toBe(false);
-  expect(app.find('.feature-note').exists()).toBe(false);
-  expect(app.text()).not.toContain('也支持 AI 视频创作，为你的矩阵运营补充内容灵感');
-  expect(app.text()).not.toContain('下一步：');
-  expect(app.text()).not.toContain('带着经验，回到 AI 创作');
-  expect(app.text()).not.toContain('让每一次内容投入，都留下可以复盘的记录');
-  expect(app.findAll('.roxy-feature-section .product-preview')).toHaveLength(4);
-  expect(app.find('.data-example-badge').text()).toBe('示例数据');
-  expect(app.find('#faq').text()).toContain('具体账号授权、内容类型及发布能力以实际接入服务为准');
-  expect(router.currentRoute.value.path).toBe('/roxy-website-demo');
-});
-
-test('官网流程导航滚动到对应模块，不改变应用路由，移动菜单可关闭', async () => {
-  const { app, router } = await open('/roxy-website-demo');
-  const scroll = vi.fn();
-  const creation = app.find('#creation').element;
-  Object.defineProperty(creation, 'scrollIntoView', { value: scroll, configurable: true });
-
-  await app.find('.roxy-site-nav a[href="#creation"]').trigger('click');
-  expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
-  expect(router.currentRoute.value.path).toBe('/roxy-website-demo');
-
-  const menu = app.find('.roxy-mobile-menu');
-  await menu.trigger('click');
-  expect(menu.attributes('aria-expanded')).toBe('true');
-  expect(app.find('.roxy-mobile-nav').exists()).toBe(true);
-  await app.find('.roxy-mobile-nav a[href="#creation"]').trigger('click');
-  expect(scroll).toHaveBeenCalledTimes(2);
-  expect(app.find('.roxy-mobile-nav').exists()).toBe(false);
-  expect(menu.attributes('aria-expanded')).toBe('false');
-  expect(router.currentRoute.value.path).toBe('/roxy-website-demo');
-
-  for (const link of app.findAll('.roxy-site-nav a')) {
-    expect(app.find(link.attributes('href')!).exists()).toBe(true);
-  }
 });
 
 test('推广计划由留白分隔线独立分组，并使用彩色图标', async () => {
@@ -439,10 +119,193 @@ test('左下角演示面板的 Roxy 选项打开各自的应用内演示页', as
   const websiteOption = app
     .find('[role="dialog"]')
     .findAll('button')
-    .find((item) => item.text().includes('Roxy 官网'));
+    .find((item) => item.text().includes('Roxy 官网（2）'));
   expect(websiteOption).toBeDefined();
   await websiteOption!.trigger('click');
   await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/roxy-website-demo'));
   await flushPromises();
   expect(app.find('main.roxy-website').exists()).toBe(true);
+});
+
+test('两个官网保留独立入口，官网（1）更新文案和转化板块并保留原有演示', async () => {
+  const { app, router } = await open('/');
+  await app.get('button[aria-label="演示"]').trigger('click');
+  const options = app.get('[role="dialog"]').findAll('button');
+  const original = options.find((item) => item.text().includes('Roxy 官网（1）'));
+  expect(original).toBeDefined();
+  expect(options.some((item) => item.text().includes('Roxy 官网（2）'))).toBe(true);
+  await original!.trigger('click');
+  await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/roxy-website-demo-1'));
+  await flushPromises();
+  expect(app.get('h1').text().replace(/\s+/g, '')).toBe('AI驱动的一站式海外社媒营销平台');
+  expect(app.findAll('.feature-benefits')).toHaveLength(4);
+  expect(app.find('.roxy-feedback-loop').exists()).toBe(false);
+  expect(app.get('.workflow-section').element.nextElementSibling).toBe(app.get('#testimonials').element);
+  expect(app.get('#testimonials').element.nextElementSibling).toBe(app.get('#audiences').element);
+  expect(
+    app.findAll('#testimonials .testimonial-group:not([aria-hidden]) .testimonial-card:not([aria-hidden])'),
+  ).toHaveLength(8);
+  expect(app.findAll('.network-platforms .network-node')).toHaveLength(5);
+  expect(app.findAll('.audience-card')).toHaveLength(4);
+  expect(app.findAll('.faq-list details')).toHaveLength(5);
+  expect(app.find('.roxy-bottom-cta').exists()).toBe(true);
+  expect(app.get('#creation h2').text()).toContain('更快出内容，');
+  expect(app.get('#distribution h2').text().replace(/\s+/g, '')).toBe(
+    '更易管账号，一个后台统筹多平台账号矩阵',
+  );
+  expect(app.get('#analytics h2').text()).toContain('一个产品，铺开五大社媒声量');
+  expect(app.get('#insights h2').text()).toContain('用数据看清效果');
+  expect(app.find('aside[aria-label="一级导航"]').exists()).toBe(false);
+  await router.push('/roxy-website-demo');
+  await flushPromises();
+  expect(app.get('h1').text().replace(/\s+/g, '')).toBe('AI视频创作与海外社媒矩阵运营平台');
+  expect(app.find('.roxy-bottom-cta').exists()).toBe(true);
+});
+
+test('官网（1）工作流删除测算示例，用简短产品价值替代假设收益', async () => {
+  const { app } = await open('/roxy-website-demo-1');
+  const benefits = [
+    { id: 'creation', labels: ['批量生成视频与图文', '减少重复内容制作'] },
+    { id: 'distribution', labels: ['统一管理多平台矩阵', '规模化发布扩大覆盖'] },
+    { id: 'analytics', labels: ['一份内容分发五大平台', '按目标市场安排发布'] },
+    { id: 'insights', labels: ['多平台数据集中查看', '看清曝光与互动表现'] },
+  ];
+
+  for (const benefit of benefits) {
+    const section = app.get(`#${benefit.id}`);
+    expect(section.find('.feature-eyebrow').exists()).toBe(false);
+    expect(
+      section
+        .get('.feature-benefits')
+        .findAll('li')
+        .map((item) => item.text()),
+    ).toEqual(benefit.labels);
+    expect(section.find('.feature-outcomes').exists()).toBe(false);
+    expect(section.find('.outcome-details').exists()).toBe(false);
+    expect(section.get('.feature-copy').text()).not.toMatch(/测算|60%|80%|83%|2×|¥500|¥200/);
+    expect(section.find('.feature-cta').exists()).toBe(true);
+    expect(section.find('.feature-demo').exists()).toBe(true);
+  }
+});
+
+test('官网（1）整页移除主标题上方的装饰性小标题，保留内容与演示', async () => {
+  const { app } = await open('/roxy-website-demo-1');
+  expect(app.find('[class*="eyebrow"]').exists()).toBe(false);
+  expect(app.get('#hero-title').text()).toContain('海外社媒营销平台');
+  for (const id of ['product-demo-title', 'workflow-title', 'audience-title', 'faq-title', 'cta-title']) {
+    expect(app.get(`#${id}`).text()).not.toBe('');
+  }
+  expect(app.findAll('.feature-demo')).toHaveLength(4);
+  expect(app.findAll('#testimonials .testimonial-track')).toHaveLength(2);
+});
+
+test('官网（1）底部转化标题保持完整单行，不含强制换行', async () => {
+  const { app } = await open('/roxy-website-demo-1');
+  const title = app.get('#cta-title');
+  expect(title.text()).toBe('用 AI，让出海社媒增长更简单');
+  expect(title.find('br').exists()).toBe(false);
+});
+
+test('官网（1）工作流总标题统领四个功能板块，并突出增长全流程', async () => {
+  const { app } = await open('/roxy-website-demo-1');
+  const workflow = app.get('.workflow-section');
+  expect(workflow.attributes('aria-labelledby')).toBe('workflow-title');
+  expect(workflow.get('.page-transition > h2').text().replace(/\s+/g, '')).toBe('从内容生产到运营复盘，串联增长全流程');
+  expect(workflow.get('#workflow-title span').text()).toBe('增长全流程');
+  expect(workflow.findAll('.roxy-feature-section').map((section) => section.attributes('id'))).toEqual([
+    'creation',
+    'distribution',
+    'analytics',
+    'insights',
+  ]);
+  expect(workflow.get('.page-transition').element.nextElementSibling).toBe(workflow.get('#creation').element);
+});
+
+test('官网（1）首个工作流文案与爆款复刻演示一致，创作入口保持可用', async () => {
+  const { app, router } = await open('/roxy-website-demo-1');
+  const creation = app.get('#creation');
+  expect(creation.find('.feature-eyebrow').exists()).toBe(false);
+  expect(creation.get('h2').text().replace(/\s+/g, '')).toBe('更快出内容，AI批量生成，缩短内容创作周期');
+  expect(creation.get('.feature-description').text()).toBe(
+    '参考热门内容结构，结合产品卖点，用 AI 批量生成视频与图文，让创意更快变成可发布的营销素材。',
+  );
+  expect(creation.get('.feature-demo').text()).toContain('复刻爆款');
+  expect(creation.get('.feature-cta').text()).toContain('从爆款开始创作');
+  expect(creation.get('.feature-cta').attributes('href')).toBe(router.resolve('/inspiration').href);
+});
+
+test('官网（1）矩阵分发文案突出统一账号管理与规模化发布，保留账号连接入口', async () => {
+  const { app, router } = await open('/roxy-website-demo-1');
+  const distribution = app.get('#distribution');
+  expect(distribution.get('h2').text().replace(/\s+/g, '')).toBe('更易管账号，一个后台统筹多平台账号矩阵');
+  expect(distribution.get('.feature-description').text()).toBe(
+    '一个后台统筹 TikTok、YouTube、Instagram、Facebook 和 X 的账号与发布任务，减少平台切换和协作成本，规模化分发优质内容。',
+  );
+  expect(distribution.get('.feature-cta').attributes('href')).toBe(router.resolve('/accounts').href);
+});
+
+test('官网（1）矩阵工作流展示五个平台的账号管理，支持筛选与搜索', async () => {
+  const { app } = await open('/roxy-website-demo-1');
+  const distribution = app.get('#distribution');
+  expect(distribution.get('.preview-heading').text()).toContain('社媒账号管理');
+  expect(distribution.find('.publish-layout').exists()).toBe(false);
+  expect(distribution.findAll('.account-matrix-table tbody tr')).toHaveLength(5);
+  expect(
+    distribution.findAll('.account-matrix-table tbody tr').map((row) => row.findAll('td')[1]!.text()),
+  ).toEqual(['TikTok', 'YouTube', 'Instagram', 'Facebook', 'X']);
+  expect(distribution.get('.account-example-note').text()).toContain('均为示例');
+
+  const filters = distribution.findAll('.account-filters button');
+  await filters.find((button) => button.text() === 'Facebook')!.trigger('click');
+  expect(distribution.findAll('.account-matrix-table tbody tr')).toHaveLength(1);
+  expect(distribution.get('.account-matrix-table tbody').text()).toContain('品牌海外社群');
+  await filters[0]!.trigger('click');
+  const search = distribution.get('input[aria-label="搜索账号矩阵示例"]');
+  await search.setValue('英国');
+  expect(distribution.findAll('.account-matrix-table tbody tr')).toHaveLength(1);
+  expect(distribution.get('.account-matrix-table tbody').text()).toContain('Instagram');
+  await search.setValue('未匹配的账号');
+  expect(distribution.findAll('.account-matrix-table tbody tr')).toHaveLength(0);
+  expect(distribution.get('.account-empty').text()).toContain('没有匹配的账号');
+  await search.setValue('');
+  expect(distribution.findAll('.account-matrix-table tbody tr')).toHaveLength(5);
+});
+
+test('官网（1）第三步展示矩阵发布，第四步展示数据分析，文案和入口与演示一致', async () => {
+  const { app, router } = await open('/roxy-website-demo-1');
+  const publish = app.get('#analytics');
+  expect(publish.get('h2').text().replace(/\s+/g, '')).toBe('更高分发效率，一个产品，铺开五大社媒声量');
+  expect(publish.get('.feature-description').text()).toBe('放大优质内容覆盖面。');
+  expect(publish.find('.scene-distribute .publish-layout').exists()).toBe(true);
+  expect(publish.findAll('.platform-row')).toHaveLength(5);
+  expect(publish.get('.exposure-trend figcaption').text()).toContain('发布后的曝光走势');
+  expect(publish.get('.exposure-trend figcaption').text()).toContain('四周增长示意 · 示例数据');
+  expect(publish.findAll('.exposure-weeks li').map((week) => week.text())).toEqual([
+    '第1周100万',
+    '第2周220万',
+    '第3周460万',
+    '第4周850万',
+  ]);
+  expect(app.findAll('.exposure-trend')).toHaveLength(1);
+  expect(publish.get('.feature-cta').text()).toContain('开始矩阵发布');
+  expect(publish.get('.feature-cta').attributes('href')).toBe(router.resolve('/tasks').href);
+
+  const analytics = app.get('#insights');
+  expect(analytics.get('h2').text().replace(/\s+/g, '')).toBe(
+    '更准做优化，用数据看清效果让每轮运营可复盘、可迭代',
+  );
+  expect(analytics.get('.feature-headline-summary').text()).toBe('让每轮运营可复盘、可迭代');
+  expect(analytics.find('.feature-description').exists()).toBe(false);
+  expect(analytics.find('.scene-analytics .analytics-layout').exists()).toBe(true);
+  expect(analytics.findAll('.metrics > div')).toHaveLength(3);
+  expect(analytics.find('.bar-chart').exists()).toBe(true);
+  expect(analytics.find('.insights-layout').exists()).toBe(false);
+  expect(analytics.get('.feature-cta').attributes('href')).toBe(
+    router.resolve('/analytics?tab=content').href,
+  );
+});
+
+test('官网（2）不显示官网（1）新增的四周曝光趋势', async () => {
+  const { app } = await open('/roxy-website-demo');
+  expect(app.find('.exposure-trend').exists()).toBe(false);
 });

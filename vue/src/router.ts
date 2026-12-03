@@ -20,6 +20,11 @@ export function createAppRouter(history: RouterHistory = createWebHashHistory(),
         component: () => import('./pages/RoxyBrowserDemo.vue'),
       },
       {
+        path: '/roxy-website-demo-1',
+        name: 'roxy-website-original',
+        component: () => import('./pages/RoxyWebsiteOriginal.vue'),
+      },
+      {
         path: '/roxy-website-demo',
         name: 'roxy-website-demo',
         component: () => import('./pages/RoxyWebsiteDemo.vue'),
@@ -69,6 +74,8 @@ export function createAppRouter(history: RouterHistory = createWebHashHistory(),
     ],
   });
   router.beforeEach((to) => {
+    // The marketing page is public; workspace and account routes retain their access gate.
+    if (to.name === 'roxy-website-demo' || to.name === 'roxy-website-original') return true;
     if (to.name === 'unlock') {
       return gate.isUnlocked() ? { path: unlockDestination(to.query.redirect), replace: true } : true;
     }
